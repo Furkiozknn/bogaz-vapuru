@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## 2.3 · Aralık 2026
+
+Puanlama, zorluk, vardiya tabloları, fizik ve bot davranışına dokunulmadı; yeni özellikler yalnızca görsel/sesli geri bildirim ve küçük istatistiktir. Eski kayıtlar olduğu gibi açılır.
+
+### Yeni
+- **İlk sefer rehberi:** hiç ilerlemesi olmayan oyuncuya 4 adımlı kart (gaz → dümen → düdük → yanaşma). Adımlar oyuncu yaptıkça kendiliğinden ilerler; karta dokununca gizlenir. Dokunmatikte kumanda adlarıyla yazar. Kayıtlı oyuncuya ve `?auto` koşusuna gösterilmez. Yeni yerel anahtar: `bogaz-vapuru.rehber`.
+- **Anlık konfor geri bildirimi:** konfor düşünce nedeni (darbe, ani tornistan, sert dümen) ekranda yazılır, konfor çubuğu kısa süre vurgulanır ve yumuşak bir uyarı sesi çalar. "Hareketi azalt" açıksa süzülen yazı yerine sabit bildirim, çubukta sarsıntı yok; sesler efekt ayarına uyar.
+- **Usta yanaşma serisi ve sonuç kartı:** art arda usta yanaşmalarda "seri ×N" bildirimi; sonuç kartında kampanya rekoruna göre puan farkı, sefer yanaşma özeti ve en uzun seri; `R` tuşuyla sonuç ekranından hızlı tekrar. Yeni yerel anahtar: `bogaz-vapuru.istatistik` (sefer, yanaşma, usta yanaşma, en uzun seri).
+- Sürüm 2.3; Yenilikler listesine madde eklendi (TR/EN). Yeni anahtarlar `?auto`, `?nosave` ve `?capture` koşularında yazılmaz.
+
 ## 2.2 · Aralık 2026
 
 Oynanış dengesine (vardiyalar, puanlama, fizik, bot) dokunulmadı; eski kayıtlar olduğu gibi açılır.

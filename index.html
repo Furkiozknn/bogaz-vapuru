@@ -409,6 +409,25 @@ html[lang="en"] #nextCard::before { content: "VOUCHER"; }
   animation: fup 1.4s ease-out forwards; transform: translate(-50%, -50%); white-space: nowrap;
 }
 .floater.neg { color: var(--c-red); }
+.floater.sm { font-size: 17px; }
+/* v2.3: comfort-hit flash on the comfort bar, first-trip guide card, result-card extra lines (visuals only; reduce-motion kills the animation) */
+.bar.comfort.hit { outline: 2px solid var(--c-red); outline-offset: 1px; animation: cfShake .4s ease-out; }
+@keyframes cfShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+#coach {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 11;
+  top: max(30%, calc(var(--barh, 56px) + max(10px, env(safe-area-inset-top)) + 150px));
+  width: min(88vw, 380px); box-sizing: border-box; padding: 8px 14px 9px; text-align: center;
+  display: none; pointer-events: auto; cursor: pointer;
+  border-radius: 18px; background: var(--c-cream); color: var(--c-deep);
+  border: var(--border-press); box-shadow: var(--shadow-press);
+}
+#coach.show { display: block; }
+#coach small { display: block; font: 700 10px var(--font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--c-teal); }
+#coach b { display: block; font: 700 calc(14.5px * var(--arena-text-scale, 1))/1.3 var(--font-mono); margin: 2px 0; }
+#coach i { display: block; font: 600 10.5px var(--font-mono); font-style: normal; opacity: .7; }
+html[data-arena-contrast] #coach { border-width: 3px; background: #fff; color: #000; }
+#enExtra { margin: 6px 0 2px; text-align: center; font: 700 12.5px/1.45 var(--font-mono); color: var(--c-teal); white-space: pre-line; }
+#enExtra:empty { display: none; }
 @keyframes fup { 0% { opacity: 0; margin-top: 0; } 12% { opacity: 1; } 100% { opacity: 0; margin-top: -70px; } }
 
 /* Touch Controls */
@@ -1904,6 +1923,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
     <div class="hint" id="dkHint"></div>
   </div>
   <div id="floaters"></div>
+  <div id="coach" role="status" aria-live="polite"><small id="coachStep"></small><b id="coachTxt"></b><i id="coachSkip"></i></div>
   <div id="touch">
     <div id="tWheel" class="glass" role="slider" data-t="rudder" aria-label="Rudder"><svg viewBox="0 0 100 100" id="tWheelSvg"><use href="#i-wheel"/></svg></div>
     <div id="tThr" class="glass" role="slider" data-t="throttle" aria-label="Throttle"><small style="top:4px" data-i="ahead"></small><u></u><i class="p"><svg class="ic" style="width:22px;height:22px;transform:rotate(-90deg)"><use href="#i-play"/></svg></i><i class="s"><svg class="ic" style="width:22px;height:22px;transform:rotate(-90deg)"><use href="#i-play"/></svg></i><small style="bottom:4px" data-i="astern"></small></div>
@@ -2042,6 +2062,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
       <div class="stars" id="enStars"></div>
       <div class="kv" id="enStats"></div>
       <div class="rec hidden" id="enRec"></div>
+      <div id="enExtra" aria-live="polite"></div>
       <div class="col">
         <button class="btn primary" id="bNext"><span id="nextTxt"></span></button>
         <button class="btn" id="bRetry"><svg class="ic"><use href="#i-restart"/></svg><span data-i="retry"></span></button>
@@ -2145,6 +2166,14 @@ const STR = {
     news3: '<b>Tam TR/EN ve erişilebilirlik:</b> bilet şeritleri, makine kolları ve dokunmatik etiketler İngilizceye çevrildi; erişilebilirlik yazı boyutu artık oyun kartlarına uygulanıyor.',
     news4: '<b>Performans ve görsel temizlik:</b> menü ekranlarında gizli 3D çizim ve boş efekt yüklemeleri durduruldu, dümen suyu şeridinin erken sönme ve sefer arası kalıntı hatası giderildi.',
     news5: '<b>Kayıt güvenliği:</b> ?auto koşuları oyuncu kaydına yazmıyor; Kaptan defteri güvenli DOM üretimine geçti; tüm eski kayıtlar ve vardiyalar aynen korunuyor.',
+    news6: '<b>Daha oynanır sefer:</b> ilk seferde adım adım rehber kartı, konfor düşünce anında neden-uyarısı, ardışık usta yanaşma serisi, sonuç kartında rekor farkı ve <b>R</b> ile hızlı tekrar. Puanlama ve zorluk değişmedi.',
+    coachHead: 'İlk sefer rehberi', coachStep: '{0}/4', coachSkip: 'Gizlemek için dokun',
+    coach1: 'Yolcular binince kalkış saatini bekle, sonra <b>W</b> ile gaz ver', coach1Touch: 'Yolcular binince <b>gaz kolunu yukarı it</b>',
+    coach2: '<b>A / D</b> ile dümeni çevirip rotaya gir', coach2Touch: '<b>Dümen simidini</b> çevirip rotaya gir',
+    coach3: 'Karşıdan gelen tekneye <b>Boşluk</b> ile düdük çal', coach3Touch: '<b>Korna düğmesine</b> dokunup düdük çal',
+    coach4: 'İskeleye yavaş yanaş: hız <b>0.9 m/s</b> altı, tekneyi iskeleye paralel tut', coachDone: 'Rehber tamam. İyi seferler, kaptan!',
+    cfImpact: 'Darbe! Konfor −{0}', cfReverse: 'Ani tornistan! Konfor −{0}', cfRudder: 'Sert dümen: konfor düşüyor', streakNow: 'Usta yanaşma serisi ×{0}!',
+    deltaUp: 'Rekoru {0} puan geçtin', deltaDown: 'Rekor {1} puan; {0} puan geride', endDocks: 'Yanaşma {0} · usta {1} · en uzun seri {2}', streakRecord: 'Yeni en uzun seri!', retryKey: 'R: tekrar dene',
     newRecord: 'Yeni rekor!', camChase: 'Takip kamerası', camBridge: 'Köprüüstü', camTop: 'Kuş bakışı', camDock: 'Yanaşma kamerası', badgeGiveWay: 'YOL VER', toastGiveWay: 'Yol ver! Tehlike bölgesinde hızını 2 kn altına düşür', c_tanker: 'TANKER', c_ferry: 'VAPUR',
     hintSlow: 'Yavaşla', hintAlign: 'Paralel yanaş', hintCloser: 'Daha yakına', hintOk: 'Yanaşıyor…', hintStop: 'Dur ve bekle', hintFast: 'Çok hızlı!',
     dockDone: 'Yanaşma tamam', pierNames: { eminonu: 'Eminönü', karakoy: 'Karaköy', uskudar: 'Üsküdar', besiktas: 'Beşiktaş', kadikoy: 'Kadıköy', kanlica: 'Kanlıca' },
@@ -2216,6 +2245,14 @@ const STR = {
     news3: '<b>Complete TR/EN & accessibility:</b> ticket strips, engine telegraph labels, and touch labels are localized; accessibility text scaling now applies to game cards.',
     news4: '<b>Performance & wake polish:</b> hidden 3D rendering on menu screens and idle particle uploads are skipped, and the wake ribbon fade and reset bugs are fixed.',
     news5: '<b>Save safety:</b> ?auto runs no longer overwrite player saves; the Captain\'s log uses safe DOM rendering; all existing saves and shifts stay untouched.',
+    news6: '<b>More playable shifts:</b> a step-by-step guide card on your first trip, instant cause alerts when comfort drops, a masterful-docking streak, record deltas on the result card and <b>R</b> for a quick retry. Scoring and difficulty are unchanged.',
+    coachHead: 'First-trip guide', coachStep: '{0}/4', coachSkip: 'Tap to hide',
+    coach1: 'Once passengers are aboard, wait for departure time, then give throttle with <b>W</b>', coach1Touch: 'Once passengers are aboard, <b>push the throttle lever up</b>',
+    coach2: 'Turn the rudder with <b>A / D</b> to line up with the route', coach2Touch: 'Turn the <b>rudder wheel</b> to line up with the route',
+    coach3: 'Sound the horn with <b>Space</b> at approaching boats', coach3Touch: 'Tap the <b>horn button</b> to sound the horn',
+    coach4: 'Approach the pier slowly: speed under <b>0.9 m/s</b>, keep the ferry parallel to the pier', coachDone: 'Guide complete. Fair winds, captain!',
+    cfImpact: 'Impact! Comfort −{0}', cfReverse: 'Sudden reverse! Comfort −{0}', cfRudder: 'Hard rudder: comfort is dropping', streakNow: 'Masterful docking streak ×{0}!',
+    deltaUp: 'You beat the record by {0} points', deltaDown: 'Record is {1}; you are {0} points short', endDocks: 'Dockings {0} · masterful {1} · longest streak {2}', streakRecord: 'New longest streak!', retryKey: 'R: retry',
     newRecord: 'New record!', camChase: 'Chase camera', camBridge: 'Bridge', camTop: 'Top view', camDock: 'Docking camera', badgeGiveWay: 'GIVE WAY', toastGiveWay: 'Give way! Keep speed under 2 kn in the danger zone', c_tanker: 'TANKER', c_ferry: 'FERRY',
     hintSlow: 'Slow down', hintAlign: 'Come parallel', hintCloser: 'Closer', hintOk: 'Coming alongside…', hintStop: 'Stop and hold', hintFast: 'Too fast!',
     dockDone: 'Docked', pierNames: { eminonu: 'Eminönü', karakoy: 'Karaköy', uskudar: 'Üsküdar', besiktas: 'Beşiktaş', kadikoy: 'Kadıköy', kanlica: 'Kanlıca' },
@@ -2308,7 +2345,7 @@ let runSave = SAVED.run || null;
 const writeSave = () => lsSet(KEY_SAVE, { best, run: runSave });
 
 // ---------------------------------------------------------------- v2.2: version tag, "what's new", captain's log (best 5 starred shifts, local only)
-const VERSION = '2.2', KEY_LOG = 'arena.vapur.log', KEY_SEEN = 'arena.vapur.seenver';
+const VERSION = '2.3', KEY_LOG = 'arena.vapur.log', KEY_SEEN = 'arena.vapur.seenver';
 const readLog = () => { const l = lsGet(KEY_LOG); return Array.isArray(l) ? l.filter(r => r && typeof r.sc === 'number') : []; };
 function addLog(res) {
   if (FLAG.auto || Q.has('capture') || !(res.stars > 0)) return;
@@ -2333,8 +2370,88 @@ function renderLog() {
     el.logList.appendChild(li);
   });
 }
+// ---------------------------------------------------------------- v2.3: playability layer (display / sound / small stats only).
+// Nothing here writes to the simulation (SIM, player, input), draws from the shift RNG `R`, or touches scoring, so the
+// deterministic ?auto bot, the shift tables and the gate numbers are unaffected. All writes go through lsSet (quiet on ?auto/?nosave/?capture).
+const KEY_COACH = 'bogaz-vapuru.rehber', KEY_STATS = 'bogaz-vapuru.istatistik';
+// 1) first-trip guide: a 4-step card for players with no progress yet; never shown to existing players or on ?auto
+const COACH = { on: false, step: 0, steer: false, horn: false, key: '' };
+function coachStart() {
+  const c = lsGet(KEY_COACH);
+  const fresh = !(best.total > 0 || best.endless > 0 || runSave || best.stars.some(v => v > 0));
+  COACH.on = fresh && !(c && c.done) && !FLAG.auto && !Q.has('capture');
+  COACH.step = 0; COACH.steer = false; COACH.horn = false; COACH.key = '';
+  if (el.coach) el.coach.classList.remove('show');
+}
+function coachFinish() { COACH.on = false; el.coach.classList.remove('show'); lsSet(KEY_COACH, { done: true }); }
+function coachTick() {
+  if (!COACH.on) return;
+  if (G.state !== 'play' || SIM.ended) { el.coach.classList.remove('show'); return; }
+  if (Math.abs(player.rud) > 0.35) COACH.steer = true;
+  let s = COACH.step;
+  if (s === 0 && !SIM.docked) s = 1;
+  if (s === 1 && COACH.steer) s = 2;
+  if (s === 2 && COACH.horn) s = 3;
+  if (s >= 1 && SIM.docked) { coachFinish(); toast(t('coachDone'), 'good'); return; }
+  COACH.step = s;
+  const key = s + LANG + (touchOn ? 'T' : 'K');
+  if (key !== COACH.key) {
+    COACH.key = key;
+    el.coachStep.textContent = t('coachHead') + ' · ' + t('coachStep', s + 1);
+    el.coachTxt.innerHTML = tT('coach' + (s + 1));
+    el.coachSkip.textContent = t('coachSkip');
+  }
+  el.coach.classList.add('show');
+}
+// 2) instant comfort feedback: names the cause when the comfort bar drops (the sim already did the subtracting)
+let cwPrev = 100, cwCool = 0, cwHeelCool = 0, cwBarT = 0;
+function comfortReset() { cwPrev = SIM.comfort; cwCool = 0; cwHeelCool = 0; }
+function comfortChip(msg, neg, top) { if (FLAG.auto) return; if (calm()) toast(msg, neg ? 'bad' : 'good', 1800); else floater(msg, neg, top, true); }
+function comfortWatch(dt) {
+  if (G.state !== 'play') return;
+  cwCool -= dt; cwHeelCool -= dt;
+  const c = SIM.comfort, d = cwPrev - c; cwPrev = c;
+  if (d >= 1.5) {
+    if (cwCool > 0) return;
+    cwCool = 1.2;
+    const impact = d >= 3.5;
+    comfortChip(t(impact ? 'cfImpact' : 'cfReverse', Math.round(d)), true, '31%');
+    if (!impact) AUD.soft();   // collisions already have their own thud and screen flash
+  } else if (SIM.heelT > 0.8 && cwHeelCool <= 0) {
+    cwHeelCool = 6;
+    comfortChip(t('cfRudder'), true, '31%'); AUD.soft();
+  } else return;
+  el.comfBar.classList.add('hit'); clearTimeout(cwBarT); cwBarT = setTimeout(() => el.comfBar.classList.remove('hit'), 450);
+}
+// 3) masterful-docking streak + per-shift counters; lifetime stats are merged once at the end of a shift
+const RUN = { docks: 0, pro: 0, streak: 0, best: 0 };
+function runReset() { RUN.docks = RUN.pro = RUN.streak = RUN.best = 0; }
+function noteDock(dq) {
+  RUN.docks++;
+  if (dq > 0.8) { RUN.pro++; RUN.streak++; if (RUN.streak > RUN.best) RUN.best = RUN.streak; if (RUN.streak >= 2) comfortChip(t('streakNow', RUN.streak), false, '34%'); }
+  else RUN.streak = 0;
+}
+function readStats() {
+  const s = lsGet(KEY_STATS) || {}, n = v => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  return { shifts: n(s.shifts), docks: n(s.docks), pro: n(s.pro), streak: n(s.streak) };
+}
+function commitRunStats() {
+  const s = readStats(), had = s.streak;
+  s.shifts++; s.docks += RUN.docks; s.pro += RUN.pro; if (RUN.best > s.streak) s.streak = RUN.best;
+  lsSet(KEY_STATS, s);
+  return { docks: RUN.docks, pro: RUN.pro, streak: RUN.best, rec: RUN.best >= 2 && RUN.best > had };
+}
+function renderEndExtra(res) {
+  const x = G.endExtra, lines = [];
+  if (x) {
+    if (x.prev > 0 && res.stars > 0) { if (res.score > x.prev) lines.push(t('deltaUp', res.score - x.prev)); else if (res.score < x.prev) lines.push(t('deltaDown', x.prev - res.score, x.prev)); }
+    if (x.docks > 0) lines.push(t('endDocks', x.docks, x.pro, x.streak) + (x.rec ? ' · ' + t('streakRecord') : ''));
+    if (!touchOn) lines.push(t('retryKey'));
+  }
+  el.enExtra.textContent = lines.join('\n');
+}
 function renderNews() {
-  el.newsList.innerHTML = [1, 2, 3, 4, 5].map(i => '<li>' + t('news' + i) + '</li>').join('');
+  el.newsList.innerHTML = [6, 1, 2, 3, 4, 5].map(i => '<li>' + t('news' + i) + '</li>').join('');
   el.newsVer.textContent = t('newsVer', VERSION); el.newsDate.textContent = t('newsDate');
   el.verTag.textContent = t('verTag', VERSION);
   renderLog();
@@ -2842,6 +2959,8 @@ const AUD = (() => {
     bump(v = 1) { if (!ctx) return; const t0 = ctx.currentTime; if (!smp(['bump'], v)) { tone(sfxBus, 'sine', 90, 35, t0, 0.35, 0.5 * v); noise(sfxBus, t0, 0.25, 0.3 * v, 500, 0.6); } tone(sfxBus, 'triangle', 180, 60, t0 + 0.02, 0.4, 0.15 * v); },
     crash(v = 1) { if (!ctx) return; const t0 = ctx.currentTime; if (!smp(['crash'], v)) { tone(sfxBus, 'sine', 100, 30, t0, 0.5, 0.6 * v); noise(sfxBus, t0, 0.5, 0.5 * v, 1400, 0.4); } noise(sfxBus, t0 + 0.05, 0.4, 0.3 * v, 4000, 0.7); },
     rope() { if (!ctx) return; const t0 = ctx.currentTime; noise(sfxBus, t0, 0.12, 0.25, 1200, 1.2); tone(sfxBus, 'sine', 300, 120, t0 + 0.1, 0.18, 0.18); noise(sfxBus, t0 + 0.3, 0.1, 0.2, 1500, 1.2); tone(sfxBus, 'sine', 280, 110, t0 + 0.4, 0.18, 0.16); },
+    /** v2.3: soft two-note "careful" cue for comfort drops (goes through the effects bus, so X / mute / sfx volume apply) */
+    soft() { if (!ctx) return; const t0 = ctx.currentTime; tone(sfxBus, 'sine', 392, 370, t0, 0.14, 0.1); tone(sfxBus, 'sine', 294, 280, t0 + 0.12, 0.2, 0.1); },
     splash() { if (!ctx) return; const t0 = ctx.currentTime; noise(sfxBus, t0, 0.5, 0.2, 2200, 0.5); },
     step() { if (!ctx) return; const t0 = ctx.currentTime; noise(sfxBus, t0, 0.04, 0.05, 1800, 2); },
     click() { if (!ctx) return; if (smp(['click'])) return; tone(sfxBus, 'triangle', 700, 500, ctx.currentTime, 0.06, 0.09); },
@@ -3421,6 +3540,7 @@ function dockAt(P, idx, initial = false) {
     SIM.dockBonus = (SIM.dockBonus || 0) + db; if (db > 0) { floater('+' + db, false); toast(t(dq > 0.8 ? 'toastDockPro' : 'toastDockOk', db), dq > 0.8 ? 'good' : 'info'); }
     if (dq > 0.8) recordMissionProgress('master_docks', 1);
     recordMissionProgress('docks', 1);
+    noteDock(dq);   // v2.3: display-only streak + stats counters (no RNG, no score)
     if (SIM.fogRun) { const fb = fogDockBonus(dq); SIM.dockBonus += fb; SIM.fogBonus += fb; FOG.docks++; toast(t('toastFogDock', fb), 'good'); }
     s.late = Math.max(0, SIM.t - s.arr); s.punct = s.late <= 20 ? SCORE_K.punct : Math.max(0, SCORE_K.punct - (s.late - 20) * 1.0); s.done = true;
     SIM.punct.push(s.punct);
@@ -5010,14 +5130,16 @@ const el = {};
 for (const id of ['hud', 'topbar', 'stShift', 'stClock', 'stPlan', 'stPax', 'comfBar', 'hullBar', 'stStars', 'bPanel', 'bCamH', 'bPause', 'bSound', 'bLang', 'toasts', 'colregBadge', 'colregArrow', 'colregTxt', 'colregSub', 'nextCard', 'ncName', 'ncL2', 'ncL3', 'camLbl', 'minimap', 'lvThr', 'lvThrS', 'lvRud', 'speedo', 'spArc', 'spVal', 'spUnit', 'dock', 'dkDist', 'dkSpd', 'dkAng', 'dkHint', 'floaters', 'touch', 'tWheel', 'tWheelSvg', 'tThr', 'tHorn', 'tCam',
   'sTitle', 'sIntro', 'sPause', 'sSettings', 'sEnd', 'bPlay', 'playTxt', 'bCont', 'bEndless', 'bSettingsT', 'bLangT', 'langTxt', 'bestLine', 'cmap', 'inTitle', 'inDesc', 'inCond', 'inTT', 'inTarget', 'bStart', 'bFog', 'fogTxt', 'bIntroBack',
   'bResume', 'bRestart', 'bSettingsP', 'bMenuP', 'rMaster', 'rMusic', 'rSfx', 'oMaster', 'oMusic', 'oSfx', 'bTR', 'bEN', 'bQLow', 'bQHigh', 'bFull', 'bSetBack', 'enTitle', 'enSub', 'enStars', 'enStats', 'enRec', 'bNext', 'nextTxt', 'bRetry', 'bMenuE', 'dbg', 'hurt', 'bDaily', 'dailyLine', 'bA11y', 'bShare', 'aOther', 'enDaily', 'rankName', 'rankXpTxt', 'rankBar', 'missionsDateTag', 'missionsList', 'sNews', 'bNews', 'newsDot', 'newsList', 'logList', 'logEmpty', 'bNewsBack', 'bTabNews', 'bTabLog', 'newsPane', 'logPane', 'verTag', 'newsVer', 'newsDate']) el[id] = document.getElementById(id);
+for (const id of ['coach', 'coachStep', 'coachTxt', 'coachSkip', 'enExtra']) el[id] = document.getElementById(id);   // v2.3
+el.coach.addEventListener('click', () => { if (COACH.on) coachFinish(); });   // tap the guide card to hide it for good
 function toast(msg, kind = 'info', ms = 2600) {
   const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg; el.toasts.appendChild(d);
   while (el.toasts.children.length > 4) el.toasts.firstChild.remove();
   setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 380); }, ms);
 }
-function floater(txt, neg) {
-  const d = document.createElement('div'); d.className = 'floater' + (neg ? ' neg' : ''); d.textContent = txt;
-  d.style.left = '50%'; d.style.top = '42%'; el.floaters.appendChild(d); setTimeout(() => d.remove(), 1500);
+function floater(txt, neg, top, small) {
+  const d = document.createElement('div'); d.className = 'floater' + (neg ? ' neg' : '') + (small ? ' sm' : ''); d.textContent = txt;
+  d.style.left = '50%'; d.style.top = top || '42%'; el.floaters.appendChild(d); setTimeout(() => d.remove(), 1500);
 }
 let hurtA = 0;
 function hurtFlash(a) { if (calm()) a = Math.min(a, 0.18); hurtA = Math.max(hurtA, a);   // reduce motion: a faint edge glow, no red flash
@@ -5052,7 +5174,7 @@ function syncSettingsUI() {
 const starSvg = () => '<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>';
 let hudT = 0;
 function updateHUD(dt) {
-  hudT += dt; if (hudT < 0.08) return; hudT = 0;
+  hudT += dt; if (hudT < 0.08) return; const hdt = hudT; hudT = 0;
   const sh = SIM.shift; if (!sh) return;
   el.stShift.textContent = sh.endless ? 'E' + sh.endless : sh.id;
   el.stClock.firstChild.textContent = fmtClock(SIM.hour);
@@ -5117,6 +5239,7 @@ function updateHUD(dt) {
     if (pEl) pEl.style.top = (50 - input.thrP * 42) + '%';
     if (sEl) sEl.style.top = (50 - input.thrS * 42) + '%';
   }
+  comfortWatch(hdt); coachTick();   // v2.3: display-only
 }
 // ---------------------------------------------------------------- minimap
 const MM = { x0: -600, x1: 600, z0: -1060, z1: 780, base: null };
@@ -5257,6 +5380,7 @@ function onKey(e, down) {
   else if (e.code === 'KeyC' && (G.state === 'play')) setCamMode(camMode + 1);
   else if (e.code === 'KeyV') setCompact(!document.body.classList.contains('compact'));
   else if (e.code === 'KeyF' && G.state === 'play') toggleFull();
+  else if (e.code === 'KeyR' && G.state === 'end' && !e.ctrlKey && !e.metaKey && !e.altKey) afterBreak(retryCurrent);   // v2.3: quick retry from the result card
 }
 window.addEventListener('keydown', e => { AUD.init(); AUD.resume(); onKey(e, true); });
 window.addEventListener('keyup', e => onKey(e, false));
@@ -5370,6 +5494,7 @@ function beginShift() {
   setCamMode(camMode);
   CAM.yaw = 0; CAM.pitch = 0.42; CAM.px = player.x; CAM.py = 30; CAM.pz = player.z - 60;
   el.inTarget.innerHTML = '';
+  comfortReset(); runReset(); coachStart();   // v2.3: display-only helpers (never touch the sim)
   toast(t('toastStart', pierName(SIM.stops[1] ? SIM.stops[1].id : SIM.stops[0].id)), 'info', 3200);
   AUD.init(); AUD.resume();
 }
@@ -5381,6 +5506,9 @@ function finishShiftUI(res) {
   G.state = 'end';
   const idx = G.shiftIdx;
   let rec = false;
+  // v2.3: previous campaign best for the "record delta" line (read before the record update below) + lifetime dock stats
+  G.endExtra = Object.assign({ prev: G.mode === 'campaign' ? (best.score[idx] || 0) : 0 }, commitRunStats());
+  if (COACH.on && res.stars > 0) coachFinish(); else el.coach.classList.remove('show');
   { // 3D stil: the captain of the song video reacts to the result (proud wave, or a worried sweat drop); 3 stars: the tourist cheers
     const ch = document.getElementById('enChar');
     if (ch) { const f = res.stars >= 3 ? 'turist' : res.stars > 0 ? 'kaptan' : 'kaptan-uzgun'; ch.src = 'assets/3d/' + f + '.webp'; ch.className = 'card-char ' + f; }
@@ -5438,6 +5566,7 @@ function renderEnd(res) {
   if (res.fog !== null && res.fog !== undefined) kv.splice(5, 0, [t('sFogBonus'), '+' + res.fog]);
   el.enStats.innerHTML = kv.map(([k, v, c]) => '<span>' + k + '</span><span class="' + (c || '') + '">' + v + '</span>').join('');
   el.enRec.classList.toggle('hidden', !res.rec); el.enRec.textContent = t('newRecord');
+  renderEndExtra(res);
   el.nextTxt.textContent = !won ? t('retry') : G.mode === 'daily' ? t('menu') : campaignDone ? t('playAgain') : t('nextShift');
   el.enDaily.textContent = G.mode === 'daily' && G.dailyRec && won ? t('dailyLine', G.dailyRec.streak, G.dailyRec.best) : '';
   if (window.Arena) { const others = Arena.games.filter(g => g !== Arena.game); el.aOther.href = 'https://furkiozknn.github.io/' + others[(G.log.length * 7 + res.score) % others.length] + '/'; }
@@ -5763,7 +5892,7 @@ function frame(now) {
     while (acc >= FIXED && n < 4) { if (G.state === 'play') stepSim(FIXED); else stepTitle(FIXED); acc -= FIXED; n++; }
     if (acc > FIXED * 4) acc = 0;
   }
-  if (active && input.horn && !player.horn) { player.horn = true; AUD.hornStart(); } else if ((!input.horn || !active) && player.horn) { player.horn = false; AUD.hornStop(); }
+  if (active && input.horn && !player.horn) { player.horn = true; AUD.hornStart(); COACH.horn = true; } else if ((!input.horn || !active) && player.horn) { player.horn = false; AUD.hornStop(); }
   AUD.update(Math.abs(player.thrP || 0), Math.abs(player.thrS || 0), player.speed, SIM.swell, SIM.wind.a * (SIM.storm ? 1 : 0.4), SIM.rain, active);
   if (active) { ambT -= dt; if (ambT <= 0) { ambT = 12 + Math.random() * 20; if (Math.random() < 0.4) AUD.hornFar(0.04); } }
   syncRender(G.state === 'paused' ? 0 : dt);
