@@ -26,7 +26,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230F2E33%27/%3E%3Cpath d=%27M4 20h24l-3 6H7z%27 fill=%27%23F4EBD9%27/%3E%3Crect x=%279%27 y=%2713%27 width=%2714%27 height=%277%27 rx=%271%27 fill=%27%23F4EBD9%27/%3E%3Crect x=%2714%27 y=%277%27 width=%274%27 height=%277%27 fill=%27%23E8A13A%27/%3E%3Crect x=%2714%27 y=%277%27 width=%274%27 height=%272%27 fill=%27%230F2E33%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Grenze+Gotisch:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
    Boğaz Vapuru — "Vapur Bileti" (1960s Şehir Hatları Ticket / Risograph)
@@ -65,7 +65,7 @@
   --border-press: 2px solid var(--c-deep);
 
   --r: 4px;
-  --fs: 14px;
+  --fs: calc(14px * var(--arena-text-scale, 1));
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -78,12 +78,6 @@ html, body {
 ::selection { background: var(--c-gold); color: var(--c-deep); }
 canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 .hidden { display: none !important; }
-
-/* Tactile Paper Grain Overlay (Hardware-accelerated SVG noise) */
-#paperGrain {
-  position: fixed; inset: 0; pointer-events: none; z-index: 15; opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
 
 /* Common Ticket Glass / Panel */
 .glass {
@@ -237,7 +231,7 @@ a.btn { text-decoration: none; }
   padding: 8px 18px 8px 16px; border-radius: 4px;
   background: var(--c-cream); color: var(--c-deep);
   border: var(--border-press); border-left: 6px solid var(--c-gold);
-  font-family: var(--font-mono); font-weight: 700; font-size: 13.5px;
+  font-family: var(--font-mono); font-weight: 700; font-size: calc(13.5px * var(--arena-text-scale, 1));
   text-align: center; animation: tin .25s ease-out;
   box-shadow: var(--shadow-press);
 }
@@ -271,11 +265,12 @@ a.btn { text-decoration: none; }
   pointer-events: auto;
 }
 #nextCard::before {
-  content: "BİLET / VOUCHER";
+  content: "BİLET";
   position: absolute; right: 8px; top: 6px;
   font-size: 9px; font-weight: 700; letter-spacing: 1px;
   color: var(--c-teak); font-family: var(--font-mono);
 }
+html[lang="en"] #nextCard::before { content: "VOUCHER"; }
 #nextCard small {
   display: block; font-size: 10px; color: var(--c-teal);
   text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700;
@@ -440,6 +435,7 @@ body.touch #touch { display: block; }
 #tThr i.p, #tThr i.s { width: 30px; left: 5px; }
 #tThr i.s { left: auto; right: 5px; }
 #tThr i.p { background: #e2685f; } #tThr i.s { background: #5fb38a; }   /* port red, starboard green */
+#tThr i.act { box-shadow: 0 0 0 2.5px var(--c-gold), var(--shadow-press-sm); filter: brightness(1.08); }
 #tThr i svg.ic { width: 16px !important; height: 16px !important; }
 #tThr small {
   position: absolute; left: 0; right: 0; text-align: center;
@@ -453,7 +449,7 @@ body.touch #touch { display: block; }
   box-shadow: var(--shadow-press-lg); pointer-events: auto; touch-action: none;
   display: flex; align-items: center; justify-content: center;
 }
-#tWheel svg { width: 124px; height: 124px; transition: transform .06s linear; color: var(--c-deep); }
+#tWheel svg { width: 124px; height: 124px; color: var(--c-deep); }
 .tb {
   position: absolute; pointer-events: auto; touch-action: none;
   border-radius: var(--r); display: flex; align-items: center; justify-content: center;
@@ -495,7 +491,7 @@ body.compact.touch #dock { bottom: calc(max(14px, env(safe-area-inset-bottom)) +
 body.compact #topbar { padding: 3px 8px; gap: 4px; top: max(6px, env(safe-area-inset-top)); }
 body.compact #topbar .brand, body.compact .stat small { display: none; }
 body.compact .stat { min-width: 0; padding: 0 7px; } body.compact .stat.wide { min-width: 54px; } body.compact .stat b { font-size: 14px; }
-body.compact #topbar .btn.icon { width: 36px; height: 36px; } body.compact #topbar .btn.icon svg.ic { width: 18px; height: 18px; }
+body.compact #topbar .btn.icon { width: 42px; height: 42px; min-width: 42px; min-height: 42px; } body.compact #topbar .btn.icon svg.ic { width: 18px; height: 18px; }
 body.compact #toasts { top: calc(var(--barh, 40px) + max(6px, env(safe-area-inset-top)) + 36px); }
 body.compact #colregBadge { padding: 3px 8px; font-size: 12px; top: calc(var(--barh, 40px) + max(6px, env(safe-area-inset-top)) + 6px); }
 body.compact #colregBadge svg.arrow { width: 14px; height: 14px; }
@@ -540,15 +536,15 @@ body.compact #colregBadge svg.arrow { width: 14px; height: 14px; }
   margin: 4px 0 6px; font: 700 26px/1.15 var(--font-display);
   color: var(--c-deep); letter-spacing: 0.8px;
 }
-.card p { margin: 6px 0; color: var(--c-deep); font-weight: 500; font-size: 13.5px; }
+.card p { margin: 6px 0; color: var(--c-deep); font-weight: 500; font-size: calc(13.5px * var(--arena-text-scale, 1)); }
 .card .sub {
-  color: var(--c-teal); font-size: 15px; font-family: var(--font-mono); font-weight: 600;
+  color: var(--c-teal); font-size: calc(15px * var(--arena-text-scale, 1)); font-family: var(--font-mono); font-weight: 600;
 }
-.card .how { font-size: 12.5px; color: var(--c-deep-mid); line-height: 1.45; }
+.card .how { font-size: calc(12.5px * var(--arena-text-scale, 1)); color: var(--c-deep-mid); line-height: 1.45; }
 .col { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; align-items: stretch; }
 .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-.best { font-size: 13px; color: var(--c-deep-mid); margin-top: 10px; font-weight: 600; font-family: var(--font-mono); }
+.best { font-size: calc(13px * var(--arena-text-scale, 1)); color: var(--c-deep-mid); margin-top: 10px; font-weight: 600; font-family: var(--font-mono); }
 .foot { margin-top: 12px; font-size: 11px; color: var(--c-deep-mid); }
 .foot .links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 4px; margin-bottom: 4px; }
 .linkbtn { font: inherit; font-size: 12px; font-weight: 700; color: var(--c-teal); background: none; border: 0; border-bottom: 1.5px dotted var(--c-teak); border-radius: 0; cursor: pointer; padding: 0 2px; margin: 0 6px; min-height: 40px; display: inline-flex; align-items: center; text-decoration: none; }
@@ -560,11 +556,11 @@ body.compact #colregBadge svg.arrow { width: 14px; height: 14px; }
 .news-tabs { display: flex; gap: 8px; margin: 6px 0 10px; }
 .news-tabs .btn { flex: 1; min-height: 44px; padding: 6px 8px; font-size: 13px; }
 .news-tabs .btn.sel { background: var(--c-deep); color: var(--c-cream); }
-#newsList, #logList { text-align: left; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.45; }
+#newsList, #logList { text-align: left; margin: 0; padding: 0; list-style: none; font-size: calc(13px * var(--arena-text-scale, 1)); line-height: 1.45; }
 #newsList li { padding: 7px 0 7px 18px; border-bottom: 1px dashed var(--c-teak); position: relative; }
 #newsList li::before { content: "\2693"; position: absolute; left: 0; color: var(--c-teal); }
 #newsList li b { color: var(--c-deep); }
-#logList li { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--c-teak); font-family: var(--font-mono); font-size: 12.5px; }
+#logList li { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--c-teak); font-family: var(--font-mono); font-size: calc(12.5px * var(--arena-text-scale, 1)); }
 #logList .rk { font-weight: 800; color: var(--c-teal); }
 #logList .sc { font-weight: 800; }
 #logList .sub { grid-column: 2 / 4; font-size: 11px; color: var(--c-deep-mid); }
@@ -654,7 +650,7 @@ body.compact #colregBadge svg.arrow { width: 14px; height: 14px; }
 .mission-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
 /* Yazı denetimi: görev adı telefonda '…' ile kesiliyordu; artık alt satıra kayar */
 .mission-title {
-  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; min-width: 0;
+  font-family: var(--font-mono); font-size: calc(11.5px * var(--arena-text-scale, 1)); font-weight: 700; min-width: 0;
   color: var(--c-deep); line-height: 1.25; white-space: normal; overflow-wrap: anywhere;
 }
 .mission-count {
@@ -679,7 +675,7 @@ body.compact #colregBadge svg.arrow { width: 14px; height: 14px; }
 /* Timetable Ledger */
 .timetable {
   display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px;
-  text-align: left; font-size: 13px; margin: 10px 0; padding: 10px 14px;
+  text-align: left; font-size: calc(13px * var(--arena-text-scale, 1)); margin: 10px 0; padding: 10px 14px;
   border-radius: 4px; background: var(--c-cream-l); border: 1.5px solid var(--c-deep);
 }
 .timetable span:nth-child(3n+1) { color: var(--c-deep-mid); font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -741,7 +737,7 @@ body.compact #colregBadge svg.arrow { width: 14px; height: 14px; }
 
 /* Settings form */
 .set { display: grid; grid-template-columns: auto 1fr auto; gap: 10px 12px; align-items: center; text-align: left; margin-top: 10px; }
-.set label { font-weight: 700; color: var(--c-deep); font-size: 13px; }
+.set label { font-weight: 700; color: var(--c-deep); font-size: calc(13px * var(--arena-text-scale, 1)); }
 .set output { width: 44px; text-align: right; color: var(--c-teal); font-weight: 700; font-variant-numeric: tabular-nums; }
 input[type=range] { width: 100%; height: 44px; accent-color: var(--c-teal); background: transparent; cursor: pointer; }
 .seg { display: flex; gap: 6px; grid-column: 2/4; }
@@ -756,7 +752,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--c-teal); back
 
 /* Responsive Adjustments */
 @media (max-width: 960px) {
-  :root { --fs: 13px; }
+  :root { --fs: calc(13px * var(--arena-text-scale, 1)); }
   #topbar { gap: 4px; padding: 4px 8px; flex-wrap: wrap; }
   #topbar .brand span { display: none; }
   #topbar .brand { padding-right: 6px; margin-right: 2px; }
@@ -778,7 +774,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--c-teal); back
   .rank-name { font-size: 16px; }
   .rank-bar { width: 70px; }
   .mission-item { gap: 6px 8px; padding: 5px 6px; }
-  .mission-title { font-size: 11px; }
+  .mission-title { font-size: calc(11px * var(--arena-text-scale, 1)); }
   .mission-tag { font-size: 8.5px; padding: 1px 4px; }
 }
 @media (max-height: 520px) {
@@ -811,7 +807,6 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--c-teal); back
   --r: 16px;
 }
 html, body { font-weight: 700; }
-#paperGrain { display: none; }
 #vignette { background: radial-gradient(ellipse at center, transparent 60%, rgba(110, 60, 40, .22)); }
 .glass { background: linear-gradient(180deg, rgba(255, 253, 247, .97), rgba(255, 244, 224, .95)); }
 .rope { height: 4px; border-radius: 4px; opacity: 1; background: linear-gradient(90deg, transparent, var(--c-gold) 20%, var(--c-gold) 80%, transparent); }
@@ -1563,7 +1558,7 @@ html, body { font-weight: 700; }
   setTimeout(function () { if (!G.up) show('load'); }, 20000);
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js":"sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js":"sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk"}}</script>
 <script type="module">/*ARENA-CORE:BEGIN v2.0.1 sha256:cfe1449bc854*/
 /* ARENA-CORE v2 — shared visual / feel / test layer for the Claude Game Arena games (Furki Ozkan).
  *
@@ -1864,35 +1859,11 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
     <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M5 12H3c0 5 4 8 9 9 5-1 9-4 9-9h-2M8 12h8"/></symbol>
     <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3M2 18c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3"/></symbol>
     <symbol id="i-wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="50" cy="50" r="12" fill="currentColor"/><g stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M50 12v26M50 62v26M12 50h26M62 50h26M23 23l18 18M59 59l18 18M77 23L59 41M41 59L23 77"/></g><g fill="currentColor"><circle cx="50" cy="6" r="5"/><circle cx="50" cy="94" r="5"/><circle cx="6" cy="50" r="5"/><circle cx="94" cy="50" r="5"/><circle cx="19" cy="19" r="5"/><circle cx="81" cy="81" r="5"/><circle cx="81" cy="19" r="5"/><circle cx="19" cy="81" r="5"/></g></symbol>
-    <symbol id="logo" viewBox="0 0 100 80">
-      <!-- 1960s Şehir Hatları Ticket Seal / Vignette -->
-      <circle cx="50" cy="40" r="38" fill="#F4EBD9" stroke="#0F2E33" stroke-width="3"/>
-      <circle cx="50" cy="40" r="34" fill="none" stroke="#E8A13A" stroke-width="1.4" stroke-dasharray="3 2"/>
-      <g fill="#0F2E33" font-family="'IBM Plex Mono', monospace" font-size="5.5" font-weight="700" letter-spacing="1.2" text-anchor="middle">
-        <text x="50" y="15">ŞEHİR HATLARI</text>
-        <text x="50" y="72">İSTANBUL · 1960</text>
-      </g>
-      <path d="M20 54 Q30 50 40 54 T60 54 T80 54" fill="none" stroke="#1E5F63" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M24 58 Q34 55 44 58 T64 58 T76 58" fill="none" stroke="#1E5F63" stroke-width="1.3" opacity=".6" stroke-linecap="round"/>
-      <!-- City ferry silhouette -->
-      <path d="M24 45 h52 l-6 7 H30 z" fill="#F4EBD9" stroke="#0F2E33" stroke-width="1.6"/>
-      <rect x="24" y="45" width="52" height="2.5" fill="#0F2E33"/>
-      <rect x="24" y="47.5" width="52" height="1.2" fill="#C1442E"/>
-      <rect x="32" y="37" width="36" height="8" rx="1" fill="#F4EBD9" stroke="#0F2E33" stroke-width="1.3"/>
-      <rect x="35" y="39" width="30" height="3" rx="0.5" fill="#1E5F63"/>
-      <rect x="38" y="31" width="24" height="6" rx="1" fill="#F4EBD9" stroke="#0F2E33" stroke-width="1.3"/>
-      <rect x="41" y="32.5" width="18" height="2.5" rx="0.5" fill="#1E5F63"/>
-      <rect x="47" y="23" width="6" height="8" fill="#E8A13A" stroke="#0F2E33" stroke-width="1.2"/>
-      <rect x="47" y="23" width="6" height="2.5" fill="#0F2E33"/>
-      <circle cx="56" cy="21" r="2.2" fill="#0F2E33" opacity=".2"/>
-      <circle cx="60" cy="18" r="1.6" fill="#0F2E33" opacity=".12"/>
-    </symbol>
   </defs>
 </svg>
 
 <canvas id="gl" aria-label="Boğaz Vapuru"></canvas>
 <div id="vignette"></div><div id="hurt"></div>
-<div id="paperGrain" aria-hidden="true"></div>
 
 <div id="hud" class="hidden">
   <div id="topbar" class="glass">
@@ -1918,9 +1889,9 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
   <canvas id="minimap" width="300" height="460"></canvas>
   <div id="gauges">
     <div id="levers">
-      <div class="lever thr" title="iskele makine / port engine"><i id="lvThr"></i><small>İ T/G</small></div>
-      <div class="lever thr" title="sancak makine / starboard engine"><i id="lvThrS"></i><small>S Y/H</small></div>
-      <div class="lever rud" title="rudder"><i id="lvRud"></i><small>A/D</small></div>
+      <div class="lever thr" data-t="portEngine" title="İskele makine"><i id="lvThr"></i><small data-i="lvPort">İ T/G</small></div>
+      <div class="lever thr" data-t="stbdEngine" title="Sancak makine"><i id="lvThrS"></i><small data-i="lvStbd">S Y/H</small></div>
+      <div class="lever rud" data-t="rudder" title="Dümen"><i id="lvRud"></i><small>A/D</small></div>
     </div>
     <div id="speedo"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="rgba(15,46,51,.15)" stroke-dasharray="198 264"/><circle class="ticks" cx="50" cy="50" r="35" stroke-dasharray="1.5 9.5"/><circle id="spArc" cx="50" cy="50" r="42" stroke-dasharray="0 264"/></svg><div><b id="spVal">0</b><small id="spUnit">kn</small></div></div>
   </div>
@@ -1934,17 +1905,17 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
   </div>
   <div id="floaters"></div>
   <div id="touch">
-    <div id="tWheel" class="glass" role="slider" aria-label="Rudder"><svg viewBox="0 0 100 100" id="tWheelSvg"><use href="#i-wheel"/></svg></div>
-    <div id="tThr" class="glass" role="slider" aria-label="Throttle"><small style="top:4px" data-i="ahead"></small><u></u><i class="p"><svg class="ic" style="width:22px;height:22px;transform:rotate(-90deg)"><use href="#i-play"/></svg></i><i class="s"><svg class="ic" style="width:22px;height:22px;transform:rotate(-90deg)"><use href="#i-play"/></svg></i><small style="bottom:4px" data-i="astern"></small></div>
-    <div id="tHorn" class="tb glass" aria-label="Horn"><svg class="ic" style="width:26px;height:26px"><use href="#i-horn"/></svg></div>
-    <div id="tCam" class="tb glass" aria-label="Camera"><svg class="ic" style="width:26px;height:26px"><use href="#i-cam"/></svg></div>
+    <div id="tWheel" class="glass" role="slider" data-t="rudder" aria-label="Rudder"><svg viewBox="0 0 100 100" id="tWheelSvg"><use href="#i-wheel"/></svg></div>
+    <div id="tThr" class="glass" role="slider" data-t="throttle" aria-label="Throttle"><small style="top:4px" data-i="ahead"></small><u></u><i class="p"><svg class="ic" style="width:22px;height:22px;transform:rotate(-90deg)"><use href="#i-play"/></svg></i><i class="s"><svg class="ic" style="width:22px;height:22px;transform:rotate(-90deg)"><use href="#i-play"/></svg></i><small style="bottom:4px" data-i="astern"></small></div>
+    <div id="tHorn" class="tb glass" data-t="horn" aria-label="Horn"><svg class="ic" style="width:26px;height:26px"><use href="#i-horn"/></svg></div>
+    <div id="tCam" class="tb glass" data-t="camera" aria-label="Camera"><svg class="ic" style="width:26px;height:26px"><use href="#i-cam"/></svg></div>
   </div>
 </div>
 
 <main id="screens">
   <section class="screen show" id="sTitle">
     <div class="card glass">
-      <div class="ticket-header-strip"><span class="t-badge">T.C. İSTANBUL ŞEHİR HATLARI</span><span class="t-sn">SERİ: 1960-VPR</span></div>
+      <div class="ticket-header-strip"><span class="t-badge" data-i="badgeTitle">T.C. İSTANBUL ŞEHİR HATLARI</span><span class="t-sn" data-i="snTitle">SERİ: 1960-VPR</span></div>
       <div class="title-emblem hero-pair">
         <img src="assets/3d/kaptan.webp" alt="Kaptan" class="hp-k" width="291" height="560">
         <img src="assets/3d/turist.webp" alt="Turist" class="hp-t" width="372" height="560">
@@ -1995,7 +1966,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
 
   <section class="screen dim" id="sIntro">
     <div class="card glass">
-      <div class="ticket-header-strip"><span class="t-badge">SEFER PLANI · VAPUR ÇİZELGESİ</span><span class="t-sn">KAPTAN KÖŞKÜ</span></div>
+      <div class="ticket-header-strip"><span class="t-badge" data-i="badgeIntro">SEFER PLANI · VAPUR ÇİZELGESİ</span><span class="t-sn" data-i="snIntro">KAPTAN KÖŞKÜ</span></div>
       <img class="card-char" src="assets/3d/kaptan.webp" alt="" width="291" height="560">
       <h2 data-i="campaign"></h2>
       <div class="rope" aria-hidden="true" style="margin:4px auto 8px"></div>
@@ -2013,7 +1984,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
 
   <section class="screen dim" id="sPause">
     <div class="card glass">
-      <div class="ticket-header-strip"><span class="t-badge">SEFERE ARA VERİLDİ</span><span class="t-sn">DURAKLAMA</span></div>
+      <div class="ticket-header-strip"><span class="t-badge" data-i="badgePause">SEFERE ARA VERİLDİ</span><span class="t-sn" data-i="snPause">DURAKLAMA</span></div>
       <h2 data-i="paused"></h2>
       <div class="rope" aria-hidden="true" style="margin:4px auto 8px"></div>
       <div class="col">
@@ -2042,7 +2013,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
 
   <section class="screen dim" id="sSettings">
     <div class="card glass">
-      <div class="ticket-header-strip"><span class="t-badge">GEMİ AYARLARI</span><span class="t-sn">KUMANDA</span></div>
+      <div class="ticket-header-strip"><span class="t-badge" data-i="badgeSettings">GEMİ AYARLARI</span><span class="t-sn" data-i="snSettings">KUMANDA</span></div>
       <h2 data-i="settings"></h2>
       <div class="rope" aria-hidden="true" style="margin:4px auto 8px"></div>
       <div class="set">
@@ -2062,7 +2033,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
 
   <section class="screen dim" id="sEnd">
     <div class="card glass">
-      <div class="ticket-header-strip"><span class="t-badge">VAPUR BİLETİ VE RAPORU</span><span class="t-sn">SONUÇ RAPORU</span></div>
+      <div class="ticket-header-strip"><span class="t-badge" data-i="badgeEnd">VAPUR BİLETİ VE RAPORU</span><span class="t-sn" data-i="snEnd">SONUÇ RAPORU</span></div>
       <img id="enChar" class="card-char kaptan" src="assets/3d/kaptan.webp" alt="" width="291" height="560">
       <div id="stampOutcome" class="stamp-seal">BAŞARILI</div>
       <h2 id="enTitle"></h2>
@@ -2131,7 +2102,7 @@ const STR = {
   tr: {
     subtitle: 'Boğaz\'da şehir hatları vapurunu sür, iskelelere yanaş, yolcu taşı.',
     howto: 'W/S iki makine (ileri / tornistan), T/G iskele makinesi, Y/H sancak makinesi, A/D dümen (A iskele, D sancak), Boşluk düdük (kısa dokun veya basılı tut), C kamera. İskeleye yavaş ve paralel yanaş: halatlar atılınca yolcular iner biner. Tankerlerden ve diğer vapurlardan uzak dur, tarifeye uy.',
-    howtoTouch: 'Sağdaki kolla gaz ver (yukarı ileri, aşağı tornistan), soldaki dümen simidini çevir. İskeleye yavaş ve paralel yanaş: halatlar atılınca yolcular iner biner. Tarifeye uy, tankerlerden uzak dur.',
+    howtoTouch: 'Sağdaki kolla gaz ver (yukarı ileri, aşağı tornistan; ortası iki makine, sol/sağ kenar tek makine), soldaki dümen simidini çevir. İskeleye yavaş ve paralel yanaş: halatlar atılınca yolcular iner biner. Tarifeye uy, tankerlerden uzak dur.',
     loading: 'Yükleniyor… {0}/{1}', play: 'Oyna', continue: 'Devam', endless: 'Sonsuz sefer', settings: 'Ayarlar',
     language: 'Dil', paused: 'Duraklatıldı', resume: 'Devam et', restart: 'Yeniden başla', menu: 'Ana menü',
     startShift: 'Sefere çık', master: 'Genel ses', music: 'Müzik', effects: 'Efektler', quality: 'Kalite',
@@ -2168,12 +2139,12 @@ const STR = {
     subClear: 'İyi seyirler kaptan!', subFail: 'Bir yıldız bile yok: daha nazik yanaş, tarifeye uy.', subWreck: 'Gövde hasarı yüzde 100: sefer iptal.', subWin: '8 seferi bitirdin. Boğaz senin.', subEndless: 'Toplam {0} sefer, {1} yolcu',
     sPax: 'Taşınan yolcu', sPunct: 'Dakiklik', sComfort: 'Konfor', sLost: 'Kaybedilen yolcu', sHull: 'Gövde hasarı', sScore: 'Puan', sTotal: 'Toplam puan', sShifts: 'Sefer',
     hub: 'Diğer oyunlar', news: 'Yenilikler', logTab: 'Kaptan defteri', logEmpty: 'Defter boş. Bir seferi yıldızla bitirince en iyi 5 sefer burada görünür.', logSub: '{0} yolcu', logMode_c: 'Sefer {0}', logMode_e: 'Sonsuz sefer {0}',
-    newsVer: 'Sürüm {0}', newsDate: 'Kasım 2026', verTag: 'v{0} · Kasım 2026',
-    news1: '<b>Kaptan defteri:</b> yıldızla bitirdiğin en iyi 5 sefer artık bu cihazda tutuluyor (rekorun, tarihi ve yolcu sayısıyla). Veri yalnız tarayıcında kalır.',
-    news2: '<b>3 yıldızlı seferde kutlama:</b> sonuç ekranında konfeti yağıyor. Hareketi azalt ayarı açıksa gösterilmez.',
-    news3: '<b>Sayfa güncellendi:</b> Türkçe açıklama ve paylaşım kartı (WhatsApp, X), kaybolunca açılan 404 sayfası, ana menüde "Diğer oyunlar" bağlantısı.',
-    news4: '<b>Sürüm etiketi ve bu pencere:</b> ana menüde sürümü görürsün, yeni bir güncelleme gelince Yenilikler düğmesinde kırmızı nokta çıkar.',
-    news5: '<b>Dokunulmadı:</b> vardiyalar, puanlama, rütbe ve görevler, günlük meydan okuma ve eski kayıtların hepsi olduğu gibi çalışıyor.',
+    newsVer: 'Sürüm {0}', newsDate: 'Aralık 2026', verTag: 'v{0} · Aralık 2026',
+    news1: '<b>Ses ve duraklatma düzeltmeleri:</b> duraklatılmış oyunda sekmeye dönünce ses kendiliğinden açılmıyor; üst çubuk ses düğmesi ve X/M kısayolları artık tutarlı çalışıyor.',
+    news2: '<b>Daha akıcı dokunmatik kumanda:</b> dümen simidi 60 fps dönüyor, gaz kolunda ortak gaz bölgesi genişletildi, kompakt üst çubuk düğmeleri düzenlendi.',
+    news3: '<b>Tam TR/EN ve erişilebilirlik:</b> bilet şeritleri, makine kolları ve dokunmatik etiketler İngilizceye çevrildi; erişilebilirlik yazı boyutu artık oyun kartlarına uygulanıyor.',
+    news4: '<b>Performans ve görsel temizlik:</b> menü ekranlarında gizli 3D çizim ve boş efekt yüklemeleri durduruldu, dümen suyu şeridinin erken sönme ve sefer arası kalıntı hatası giderildi.',
+    news5: '<b>Kayıt güvenliği:</b> ?auto koşuları oyuncu kaydına yazmıyor; Kaptan defteri güvenli DOM üretimine geçti; tüm eski kayıtlar ve vardiyalar aynen korunuyor.',
     newRecord: 'Yeni rekor!', camChase: 'Takip kamerası', camBridge: 'Köprüüstü', camTop: 'Kuş bakışı', camDock: 'Yanaşma kamerası', badgeGiveWay: 'YOL VER', toastGiveWay: 'Yol ver! Tehlike bölgesinde hızını 2 kn altına düşür', c_tanker: 'TANKER', c_ferry: 'VAPUR',
     hintSlow: 'Yavaşla', hintAlign: 'Paralel yanaş', hintCloser: 'Daha yakına', hintOk: 'Yanaşıyor…', hintStop: 'Dur ve bekle', hintFast: 'Çok hızlı!',
     dockDone: 'Yanaşma tamam', pierNames: { eminonu: 'Eminönü', karakoy: 'Karaköy', uskudar: 'Üsküdar', besiktas: 'Beşiktaş', kadikoy: 'Kadıköy', kanlica: 'Kanlıca' },
@@ -2192,11 +2163,17 @@ const STR = {
     m_punctual_shift_t: '{0} dakik sefer (%85+)', m_punctual_shift_d: 'En az %85 dakiklik ile {0} sefer tamamla.',
     m_stars_earned_t: '{0} yıldız topla', m_stars_earned_d: 'Tamamlanan seferlerden toplam {0} yıldız kazan.',
     m_docks_t: '{0} iskeleye yanaş', m_docks_d: 'Boğaz iskelelerine toplam {0} kez başarıyla yanaş.',
+    portEngine: 'İskele makine (T/G)', stbdEngine: 'Sancak makine (Y/H)', rudder: 'Dümen', throttle: 'Gaz kolu', horn: 'Düdük', lvPort: 'İ T/G', lvStbd: 'S Y/H',
+    badgeTitle: 'T.C. İSTANBUL ŞEHİR HATLARI', snTitle: 'SERİ: 1960-VPR',
+    badgeIntro: 'SEFER PLANI · VAPUR ÇİZELGESİ', snIntro: 'KAPTAN KÖŞKÜ',
+    badgePause: 'SEFERE ARA VERİLDİ', snPause: 'DURAKLAMA',
+    badgeSettings: 'GEMİ AYARLARI', snSettings: 'KUMANDA',
+    badgeEnd: 'VAPUR BİLETİ VE RAPORU', snEnd: 'SONUÇ RAPORU',
   },
   en: {
     subtitle: 'Captain a city ferry on the Bosphorus: dock at the piers, carry passengers, keep the timetable.',
     howto: 'W/S both engines (ahead / astern), T/G port engine, Y/H starboard engine, A/D rudder (A port, D starboard), Space horn (short tap or hold), C camera. Come alongside slowly and parallel: when the ropes are thrown the passengers get off and on. Stay clear of tankers and other ferries, keep the timetable.',
-    howtoTouch: 'Right lever is the throttle (up ahead, down astern), turn the wheel on the left. Come alongside slowly and parallel: when the ropes are thrown the passengers get off and on. Keep the timetable, stay clear of tankers.',
+    howtoTouch: 'Right lever is the throttle (up ahead, down astern; center drives both engines, left/right edge drives one), turn the wheel on the left. Come alongside slowly and parallel: when the ropes are thrown the passengers get off and on. Keep the timetable, stay clear of tankers.',
     loading: 'Loading… {0}/{1}', play: 'Play', continue: 'Continue', endless: 'Endless shift', settings: 'Settings',
     language: 'Language', paused: 'Paused', resume: 'Resume', restart: 'Restart', menu: 'Main menu',
     startShift: 'Start the shift', master: 'Master', music: 'Music', effects: 'Effects', quality: 'Quality',
@@ -2233,12 +2210,12 @@ const STR = {
     subClear: 'Fair winds, captain!', subFail: 'Not even one star: dock gentler, keep the timetable.', subWreck: 'Hull damage reached 100%: shift cancelled.', subWin: 'You finished all 8 shifts. The Bosphorus is yours.', subEndless: '{0} shifts, {1} passengers in total',
     sPax: 'Passengers carried', sPunct: 'Punctuality', sComfort: 'Comfort', sLost: 'Passengers lost', sHull: 'Hull damage', sScore: 'Score', sTotal: 'Total score', sShifts: 'Shifts',
     hub: 'More games', news: 'What\'s new', logTab: 'Captain\'s log', logEmpty: 'The log is empty. Finish a shift with a star and your best 5 shifts show up here.', logSub: '{0} passengers', logMode_c: 'Shift {0}', logMode_e: 'Endless shift {0}',
-    newsVer: 'Version {0}', newsDate: 'November 2026', verTag: 'v{0} · November 2026',
-    news1: '<b>Captain\'s log:</b> your best 5 starred shifts are now kept on this device (score, date and passengers). The data never leaves your browser.',
-    news2: '<b>Celebration on a 3-star shift:</b> confetti falls on the result screen. It stays off when Reduce motion is on.',
-    news3: '<b>Page update:</b> a Turkish description and share card (WhatsApp, X), a 404 page, and a "More games" link on the main menu.',
-    news4: '<b>Version tag and this window:</b> the menu shows the version, and a red dot appears on What\'s new when an update arrives.',
-    news5: '<b>Untouched:</b> shifts, scoring, rank and missions, the daily challenge and every old save work exactly as before.',
+    newsVer: 'Version {0}', newsDate: 'December 2026', verTag: 'v{0} · December 2026',
+    news1: '<b>Audio & pause fixes:</b> returning to a paused tab no longer resumes audio unexpectedly; the top-bar mute button and X/M shortcuts now stay in sync.',
+    news2: '<b>Smoother touch controls:</b> the rudder wheel now rotates at 60 fps, the center shared-throttle zone is wider, and compact top-bar buttons are refined.',
+    news3: '<b>Complete TR/EN & accessibility:</b> ticket strips, engine telegraph labels, and touch labels are localized; accessibility text scaling now applies to game cards.',
+    news4: '<b>Performance & wake polish:</b> hidden 3D rendering on menu screens and idle particle uploads are skipped, and the wake ribbon fade and reset bugs are fixed.',
+    news5: '<b>Save safety:</b> ?auto runs no longer overwrite player saves; the Captain\'s log uses safe DOM rendering; all existing saves and shifts stay untouched.',
     newRecord: 'New record!', camChase: 'Chase camera', camBridge: 'Bridge', camTop: 'Top view', camDock: 'Docking camera', badgeGiveWay: 'GIVE WAY', toastGiveWay: 'Give way! Keep speed under 2 kn in the danger zone', c_tanker: 'TANKER', c_ferry: 'FERRY',
     hintSlow: 'Slow down', hintAlign: 'Come parallel', hintCloser: 'Closer', hintOk: 'Coming alongside…', hintStop: 'Stop and hold', hintFast: 'Too fast!',
     dockDone: 'Docked', pierNames: { eminonu: 'Eminönü', karakoy: 'Karaköy', uskudar: 'Üsküdar', besiktas: 'Beşiktaş', kadikoy: 'Kadıköy', kanlica: 'Kanlıca' },
@@ -2257,6 +2234,12 @@ const STR = {
     m_punctual_shift_t: '{0} punctual shifts (85%+)', m_punctual_shift_d: 'Complete {0} shifts with at least 85% punctuality.',
     m_stars_earned_t: 'Earn {0} stars', m_stars_earned_d: 'Collect a total of {0} stars from completed shifts.',
     m_docks_t: 'Dock at {0} piers', m_docks_d: 'Successfully dock at Bosphorus piers {0} times.',
+    portEngine: 'Port engine (T/G)', stbdEngine: 'Starboard engine (Y/H)', rudder: 'Rudder', throttle: 'Throttle', horn: 'Horn', lvPort: 'P T/G', lvStbd: 'S Y/H',
+    badgeTitle: 'ISTANBUL CITY FERRIES', snTitle: 'SERIES: 1960-VPR',
+    badgeIntro: 'SHIFT PLAN · FERRY SCHEDULE', snIntro: 'BRIDGE',
+    badgePause: 'SHIFT PAUSED', snPause: 'STANDBY',
+    badgeSettings: 'VESSEL SETTINGS', snSettings: 'CONTROLS',
+    badgeEnd: 'FERRY TICKET & LOG', snEnd: 'SHIFT REPORT',
   },
 };
 let LANG = 'tr';
@@ -2308,7 +2291,7 @@ function setCompact(on) {
   requestAnimationFrame(updateBarH);   // the next-stop card sits under the bar
 }
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-function lsSet(k, v) { if (FLAG.nosave) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+function lsSet(k, v) { if (FLAG.nosave || FLAG.auto || Q.has('capture')) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
 (function loadSettings() {
   const s = lsGet(KEY_SET);
   if (s && typeof s === 'object') for (const k of Object.keys(settings)) if (s[k] !== undefined) settings[k] = s[k];
@@ -2324,8 +2307,8 @@ const best = Object.assign({ total: 0, stars: [0, 0, 0, 0, 0, 0, 0, 0], score: [
 let runSave = SAVED.run || null;
 const writeSave = () => lsSet(KEY_SAVE, { best, run: runSave });
 
-// ---------------------------------------------------------------- v2.1: version tag, "what's new", captain's log (best 5 starred shifts, local only)
-const VERSION = '2.1', KEY_LOG = 'arena.vapur.log', KEY_SEEN = 'arena.vapur.seenver';
+// ---------------------------------------------------------------- v2.2: version tag, "what's new", captain's log (best 5 starred shifts, local only)
+const VERSION = '2.2', KEY_LOG = 'arena.vapur.log', KEY_SEEN = 'arena.vapur.seenver';
 const readLog = () => { const l = lsGet(KEY_LOG); return Array.isArray(l) ? l.filter(r => r && typeof r.sc === 'number') : []; };
 function addLog(res) {
   if (FLAG.auto || Q.has('capture') || !(res.stars > 0)) return;
@@ -2336,7 +2319,19 @@ function addLog(res) {
 function renderLog() {
   const log = readLog().sort((a, b) => b.sc - a.sc).slice(0, 5);
   el.logEmpty.hidden = log.length > 0;
-  el.logList.innerHTML = log.map((r, k) => '<li><span class="rk">' + (k + 1) + '</span><span class="sc">' + r.sc + ' · ' + '\u2605'.repeat(r.st) + '</span><span>' + r.d + '</span><span class="sub">' + (r.m === 'd' ? t('sD') + ' ' + r.i : r.m === 'e' ? t('logMode_e', r.i) : t('logMode_c', r.i)) + ' · ' + t('logSub', r.px) + '</span></li>').join('');
+  el.logList.textContent = '';
+  log.forEach((r, k) => {
+    const li = document.createElement('li');
+    const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = String(k + 1);
+    const sc = document.createElement('span'); sc.className = 'sc';
+    const st = clamp(Math.floor(Number(r.st) || 0), 0, 3);
+    sc.textContent = r.sc + ' · ' + '\u2605'.repeat(st);
+    const dt = document.createElement('span'); dt.textContent = String(r.d || '');
+    const sub = document.createElement('span'); sub.className = 'sub';
+    sub.textContent = (r.m === 'd' ? t('sD') + ' ' + r.i : r.m === 'e' ? t('logMode_e', r.i) : t('logMode_c', r.i)) + ' · ' + t('logSub', r.px);
+    li.append(rk, sc, dt, sub);
+    el.logList.appendChild(li);
+  });
 }
 function renderNews() {
   el.newsList.innerHTML = [1, 2, 3, 4, 5].map(i => '<li>' + t('news' + i) + '</li>').join('');
@@ -2353,7 +2348,7 @@ function newsTab(tab) {
 function openNews() {
   if (G.state !== 'title') return;
   G.state = 'news'; renderNews(); newsTab('news'); show('sNews'); el.bNewsBack.focus();
-  try { localStorage.setItem(KEY_SEEN, VERSION); } catch (e) { /* ignore */ }
+  if (!FLAG.nosave && !FLAG.auto && !Q.has('capture')) { try { localStorage.setItem(KEY_SEEN, VERSION); } catch (e) { /* ignore */ } }
   el.newsDot.hidden = true;
 }
 function closeNews() { if (G.state !== 'news') return; G.state = 'title'; show('sTitle'); el.bNews.focus(); }
@@ -2490,7 +2485,7 @@ function loadMissionsState() {
 }
 
 function saveMissionsState() {
-  if (FLAG.nosave || !missionsState) return;
+  if (FLAG.nosave || FLAG.auto || Q.has('capture') || !missionsState) return;
   lsSet(KEY_MISSIONS, missionsState);
 }
 
@@ -2607,7 +2602,8 @@ function renderMissionsUI() {
 // ---------------------------------------------------------------- audio (everything synthesised with Web Audio)
 settings.musicOn = settings.musicOn !== false; settings.sfxOn = settings.sfxOn !== false; settings.mute = !!settings.mute;
 const AUD = (() => {
-  let ctx = null, master, musicBus, sfxBus, noiseBuf, comp;
+  let ctx = null, master, musicBus, sfxBus, noiseBuf, comp, adPlaying = false;
+  if (window.Arena) { Arena.on('adstart', () => { adPlaying = true; }); Arena.on('adend', () => { adPlaying = false; }); }
   let eng = null, engP = null, engS = null, sea = null, wind = null, rain = null, hornNodes = null, timer = 0, nextT = 0, step = 0;
   // Hüseyni-like scale on A (A B C D E F# G): degrees -> semitones
   const SC = [0, 2, 3, 5, 7, 9, 10];
@@ -2666,9 +2662,9 @@ const AUD = (() => {
     applyGains(); decodeAll();
     nextT = ctx.currentTime + 0.1; step = 0;
     timer = setInterval(sched, 90);
-    document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+    document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (G.state !== 'paused' && !(G.state === 'settings' && settingsFrom === 'pause') && !adPlaying) ctx.resume(); });
   }
-  function resume() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume(); }
+  function resume() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden && !adPlaying) ctx.resume(); }
   function env(g, t0, a, d, peak, end = 0.0001) {
     g.gain.cancelScheduledValues(t0); g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(end, t0 + a + d);
@@ -2686,9 +2682,11 @@ const AUD = (() => {
     env(g, t0, 0.004, dur, vol); s.start(t0, Math.random()); s.stop(t0 + dur + 0.05);
   }
   /** a stereo panner into the effects bus (plain effects bus where StereoPannerNode is missing) */
-  function panBus(pan) {
+  function panBus(pan, ttl) {
     if (!ctx.createStereoPanner) return sfxBus;
-    const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); p.connect(sfxBus); return p;
+    const p = ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); p.connect(sfxBus);
+    if (ttl > 0) setTimeout(() => { try { p.disconnect(); } catch (e) {} }, Math.ceil((ttl + 0.25) * 1000));
+    return p;
   }
   function sched() {
     if (!ctx || ctx.state !== 'running') return;
@@ -2758,7 +2756,7 @@ const AUD = (() => {
       if (!ctx) return;
       if (active === undefined) {
         // Compatibility with legacy 6-argument calls: (thr, sp, swell, windA, rainA, active)
-        active = windA; rainA = swell; windA = sp; swell = thrS; sp = thrP; thrS = thrP;
+        active = rainA; rainA = windA; windA = swell; swell = sp; sp = thrS; thrS = thrP;
       }
       const tt = ctx.currentTime;
       // Port engine: thrum pitch & LFO follow port engine RPM
@@ -2833,12 +2831,12 @@ const AUD = (() => {
     },
     /** Sis seferi: the echo of our horn, delay s from now, panned to the source (-1 left .. 1 right); piers answer with a bell */
     echo(delay, vol, pan, lpf, bell) {
-      if (!ctx) return; const t0 = ctx.currentTime + Math.max(0, delay), out = panBus(pan);
+      if (!ctx) return; const d0 = Math.max(0, delay), t0 = ctx.currentTime + d0, out = panBus(pan, d0 + (bell ? 0.95 : 0.85));
       tone(out, 'sawtooth', 110, 106, t0, 0.75, vol, lpf); tone(out, 'sawtooth', 138.6, 134, t0, 0.75, vol * 0.7, lpf);
       if (bell) { tone(out, 'sine', 1320, 1312, t0 + 0.06, 0.8, vol * 0.8); tone(out, 'sine', 1980, 1966, t0 + 0.06, 0.45, vol * 0.35); }
     },
     /** another boat's fog horn from a direction (pan), louder when closer */
-    hornAt(pan, vol, f, dur) { if (!ctx) return; const t0 = ctx.currentTime, out = panBus(pan); tone(out, 'sawtooth', f, f * 0.97, t0, dur, vol, 800); tone(out, 'sawtooth', f * 1.26, f * 1.22, t0, dur, vol * 0.7, 800); },
+    hornAt(pan, vol, f, dur) { if (!ctx) return; const t0 = ctx.currentTime, out = panBus(pan, dur + 0.15); tone(out, 'sawtooth', f, f * 0.97, t0, dur, vol, 800); tone(out, 'sawtooth', f * 1.26, f * 1.22, t0, dur, vol * 0.7, 800); },
     bell() { if (!ctx) return; if (smp(['bell'])) return; const t0 = ctx.currentTime; for (let k = 0; k < 3; k++) { const d = t0 + k * 0.42; tone(sfxBus, 'sine', 1320, 1310, d, 0.9, 0.16); tone(sfxBus, 'sine', 1980, 1960, d, 0.5, 0.07); tone(sfxBus, 'triangle', 660, 655, d, 0.7, 0.05); noise(sfxBus, d, 0.03, 0.1, 4000, 1); } },
     gull() { if (!ctx) return; const t0 = ctx.currentTime; const n = 1 + (Math.random() * 3 | 0); for (let k = 0; k < n; k++) { const d = t0 + k * 0.16, f = 1500 + Math.random() * 400; tone(sfxBus, 'sawtooth', f, f * 1.5, d, 0.09, 0.04, 2600); tone(sfxBus, 'sawtooth', f * 1.5, f * 0.9, d + 0.08, 0.1, 0.03, 2600); } },
     bump(v = 1) { if (!ctx) return; const t0 = ctx.currentTime; if (!smp(['bump'], v)) { tone(sfxBus, 'sine', 90, 35, t0, 0.35, 0.5 * v); noise(sfxBus, t0, 0.25, 0.3 * v, 500, 0.6); } tone(sfxBus, 'triangle', 180, 60, t0 + 0.02, 0.4, 0.15 * v); },
@@ -3402,6 +3400,7 @@ function startShiftSim(sh) {
   P0.wait = Math.round(14 + sh.pax * 22);
   SIM.stopIdx = 0; dockAt(P0, 0, true);
   SIM.stopIdx = 0;
+  WAKE_PTS.length = 0; lastWheelRud = 99;
   spawnTraffic(sh);
 }
 // ---------------------------------------------------------------- passengers
@@ -3463,7 +3462,7 @@ function stepBoarding(dt) {
       SIM.boardT += 0.14;
     }
     if (!SIM.boardQ.length) { SIM.boardDone = true; if (SIM.offN || SIM.onN) toast(t('offOn', SIM.offN, SIM.onN), 'info'); }
-    if (SIM.boardDone && SIM.stopIdx === SIM.stops.length - 1) { endShift(SIM.delivered > 0 || SIM.stops.length < 2 ? 'clear' : 'clear'); return; }
+    if (SIM.boardDone && SIM.stopIdx === SIM.stops.length - 1) { endShift('clear'); return; }
   }
   if (SIM.boardDone && !SIM.depAllowed && SIM.t >= s.dep - 0.01) { SIM.depAllowed = true; if (SIM.stopIdx < SIM.stops.length - 1) { toast(t('toastLeave'), 'good'); } }
   // leaving: throttle while the ropes are on releases them (only once boarding is done and the timetable allows it)
@@ -3991,14 +3990,24 @@ function attachPerf() {
   if (!window.Arena) return;
   if (arenaPerf) arenaPerf.stop();
   const base = renderer.getPixelRatio();
-  arenaPerf = Arena.perf.attach({ setPixelRatio: r => { renderer.setPixelRatio(r); resize(); } }, { max: base, start: base, min: Math.min(0.6, base) });
+  arenaPerf = Arena.perf.attach({ setPixelRatio: r => {
+    renderer.setPixelRatio(r);
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    if (FX) FX.setSize(w, h);
+    FXU.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
+    FXU.uPix.value = r;
+    menuPainted = false;
+  } }, { max: base, start: base, min: Math.min(0.6, base) });
 }
+let menuPainted = false, lastWheelRud = 99, cloudDt = 0;
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   if (FX) FX.setSize(w, h);
   FXU.uScale.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
   FXU.uPix.value = renderer.getPixelRatio();
+  menuPainted = false;
   updateBarH();
 }
 function updateBarH() { const bar = document.getElementById('topbar'); if (bar && bar.offsetHeight > 0) document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px'); }
@@ -4009,9 +4018,9 @@ const SH = 95; sun.shadow.camera.left = -SH; sun.shadow.camera.right = SH; sun.s
 sun.shadow.camera.near = 20; sun.shadow.camera.far = 700; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.6;
 scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog(0xcbe6f7, 300, 2400);
-// arena-core v2 render preset: neutral tone mapping, a little room light, CSS vignette + grain, grade (no composer: on Intel UHD
-// the bloom composer cost ~20% fps at 1280x720, so the frame renders directly)
-const FX = window.ArenaCore && !glFail ? ArenaCore.render.setup(renderer, scene, camera, { tonlama: 'neutral', pozlama: 1.05, ortam: 0.12, bloom: false, vinyet: 0.25, grain: 0.03, renk: { doygunluk: 1.1, kontrast: 1.06 } }) : null;
+// arena-core v2 render preset: neutral tone mapping, CSS vignette + grain, grade (no composer: on Intel UHD
+// the bloom composer cost ~20% fps at 1280x720; ortam: 0 avoids fetching unused RoomEnvironment for Lambert materials)
+const FX = window.ArenaCore && !glFail ? ArenaCore.render.setup(renderer, scene, camera, { tonlama: 'neutral', pozlama: 1.05, ortam: 0, bloom: false, vinyet: 0.25, grain: 0.03, renk: { doygunluk: 1.1, kontrast: 1.06 } }) : null;
 
 // ---------------- particles (Points with a soft round sprite)
 const FXU = { uScale: { value: 700 }, uPix: { value: 1 } };
@@ -4039,7 +4048,7 @@ class Particles {
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
     const m = pointsMaterial(atten, additive, streak); FOGMATS.push(m);
     this.obj = new THREE.Points(geo, m); this.obj.frustumCulled = false; this.obj.renderOrder = 8;
-    this.life.fill(0);
+    this.life.fill(0); this.dirty = false;
   }
   spawn(x, y, z, vx, vy, vz, life, s0, s1, hex, a0, g = 0) {
     const i = this.cur; this.cur = (this.cur + 1) % this.max;
@@ -4047,21 +4056,25 @@ class Particles {
     this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; this.vel[i * 3] = vx; this.vel[i * 3 + 1] = vy; this.vel[i * 3 + 2] = vz;
     this.life[i] = life; this.age[i] = 0; this.s0[i] = s0; this.s1[i] = s1; this.a0[i] = a0; this.g[i] = g;
     this.col[i * 3] = c[0]; this.col[i * 3 + 1] = c[1]; this.col[i * 3 + 2] = c[2];
-    this.size[i] = s0; this.alpha[i] = a0;
+    this.size[i] = s0; this.alpha[i] = a0; this.dirty = true;
     return i;
   }
   /** darken the colour of particle i (foam at night) */
   dim(i, k) { this.col[i * 3] *= k; this.col[i * 3 + 1] *= k; this.col[i * 3 + 2] *= k; }
   update(dt) {
+    if (!this.dirty) return;
+    let alive = 0;
     for (let i = 0; i < this.max; i++) {
       if (this.life[i] <= 0) { this.alpha[i] = 0; continue; }
       this.age[i] += dt; const u = this.age[i] / this.life[i];
       if (u >= 1) { this.life[i] = 0; this.alpha[i] = 0; continue; }
+      alive++;
       this.vel[i * 3 + 1] -= this.g[i] * dt;
       this.pos[i * 3] += this.vel[i * 3] * dt; this.pos[i * 3 + 1] += this.vel[i * 3 + 1] * dt; this.pos[i * 3 + 2] += this.vel[i * 3 + 2] * dt;
       this.size[i] = lerp(this.s0[i], this.s1[i], u); this.alpha[i] = this.a0[i] * (1 - u) * Math.min(1, u * 8);
     }
     const g = this.geo.attributes; g.position.needsUpdate = g.aSize.needsUpdate = g.aAlpha.needsUpdate = g.aCol.needsUpdate = true;
+    if (alive === 0) this.dirty = false;
   }
   /** show every live particle at full alpha right away (static sets rebuilt each frame) */
   flush() {
@@ -4625,7 +4638,8 @@ function syncRender(dt) {
   sun.target.position.set(player.x, 0, player.z); sun.position.copy(sun.target.position).addScaledVector(SKY.sunDir, 420);
   sunDisc.position.copy(camera.position).addScaledVector(_v3.set(SKY.sunDir.x, SIM.night > 0.5 ? -0.3 : SKY.sunDir.y, SKY.sunDir.z).normalize(), 2500); sunDisc.lookAt(camera.position);
   moonDisc.position.copy(camera.position).addScaledVector(_v3.set(-SKY.sunDir.x, Math.abs(SKY.sunDir.y) * 0.8 + 0.2, -SKY.sunDir.z).normalize(), 2500); moonDisc.lookAt(camera.position);
-  skyMesh.position.copy(camera.position); stars.position.copy(camera.position); OBJ.clouds.position.set(camera.position.x * 0.9, 0, camera.position.z * 0.9); driftClouds(dt);
+  skyMesh.position.copy(camera.position); stars.position.copy(camera.position); OBJ.clouds.position.set(camera.position.x * 0.9, 0, camera.position.z * 0.9);
+  cloudDt += dt; if (cloudDt >= 0.05) { driftClouds(cloudDt); cloudDt = 0; }
   waterU.uSunV.value.copy(SKY.sunDir).transformDirection(camera.matrixWorldInverse);
   // ferries: the player first
   let n = 0;
@@ -4676,11 +4690,13 @@ function syncWakeRibbon(dt) {
   const uv = OBJ.wakeRibbon.geometry.attributes.uv.array;
   const alp = OBJ.wakeRibbon.geometry.attributes.aAlpha.array;
 
+  for (let i = 1; i < WAKE_PTS.length; i++) WAKE_PTS[i].age += dt;
+  const lastPt = WAKE_PTS.length ? WAKE_PTS[WAKE_PTS.length - 1] : { x: sternX, z: sternZ, nx: c, nz: -s, age: 10, alpha: 0, speed: 0 };
   for (let i = 0; i <= 32; i++) {
-    const pt = WAKE_PTS[i] || (WAKE_PTS.length ? WAKE_PTS[WAKE_PTS.length - 1] : { x: sternX, z: sternZ, nx: c, nz: -s, age: 10, alpha: 0, speed: 0 });
-    if (i > 0) pt.age += dt;
+    const isTail = i >= WAKE_PTS.length;
+    const pt = isTail ? lastPt : WAKE_PTS[i];
     const w = (4.2 + pt.age * (1.1 + pt.speed * 0.12)) * clamp(pt.speed / 2.5, 0.5, 1.5);
-    const fade = Math.max(0, 1 - pt.age / 11.0);
+    const fade = isTail ? 0 : Math.max(0, 1 - pt.age / 11.0);
     const aVal = pt.alpha * fade;
     const wy = waveY(pt.x, pt.z) + 0.16;
 
@@ -4707,6 +4723,7 @@ const BOW_STATIONS = [
   { along: 1.0,  beam: 4.7, flare: 5.8, a: 0.25 },
   { along: -5.0, beam: 4.7, flare: 6.2, a: 0.0 },
 ];
+let bowWaveOn = false, boatLightsOn = false, fogLightsOn = false;
 function syncBowWave(dt) {
   if (!OBJ.bowWave || !OBJ.bowWave.visible) return;
   const P = player, sp = player.speed;
@@ -4717,10 +4734,14 @@ function syncBowWave(dt) {
 
   const alp = OBJ.bowWave.geometry.attributes.aAlpha.array;
   if (sp < 0.4) {
-    alp.fill(0);
-    OBJ.bowWave.geometry.attributes.aAlpha.needsUpdate = true;
+    if (bowWaveOn) {
+      alp.fill(0);
+      OBJ.bowWave.geometry.attributes.aAlpha.needsUpdate = true;
+      bowWaveOn = false;
+    }
     return;
   }
+  bowWaveOn = true;
   const pos = OBJ.bowWave.geometry.attributes.position.array;
   const uv = OBJ.bowWave.geometry.attributes.uv.array;
   const fk = 1 - 0.72 * SIM.night - 0.3 * (SIM.storm ? 1 : 0);
@@ -4829,20 +4850,23 @@ function syncParticles(dt) {
   if (OBJ.bowWave && OBJ.bowWave.visible) syncBowWave(dt);
   // boat lights: nav lights and mast lights on every boat at night
   const L = OBJ.boatLights, dark = Math.max(SIM.night, SIM.fog * 0.6, SIM.storm * 0.4, SIM.dusk * 0.5);
-  L.cur = 0; L.life.fill(0);
   if (dark > 0.05) {
+    L.cur = 0; L.life.fill(0);
     const put = (x, y, z, hex, sz) => L.spawn(x, y, z, 0, 0, 0, 1, sz, sz, hex, dark);
     const nav = (b, len, h) => { const bs = Math.sin(b.hd), bc = Math.cos(b.hd); put(b.x + bs * len * 0.3 + bc * 4, h, b.z + bc * len * 0.3 - bs * 4, 0x2fe06a, 1.6); put(b.x + bs * len * 0.3 - bc * 4, h, b.z + bc * len * 0.3 + bs * 4, 0xff3a2a, 1.6); put(b.x + bs * len * 0.42, h + 4, b.z + bc * len * 0.42, 0xffffff, 1.8); put(b.x - bs * len * 0.4, h + 1.5, b.z - bc * len * 0.4, 0xffffff, 1.3); };
     nav(player, 36, 6);
     for (const b of SIM.traffic) { if (b.delay > 0) continue; nav(b, b.len, b.kind === 'tanker' ? 10 : b.kind === 'fish' ? 2 : 6); }
     put(WORLD.maiden.x + 5, 25.5, WORLD.maiden.z, 0xffffff, 2.5 + 2 * Math.max(0, Math.sin(waterU.uTime.value * 3)));
+    L.flush(); boatLightsOn = true;
+  } else if (boatLightsOn) {
+    L.cur = 0; L.life.fill(0); L.flush(); boatLightsOn = false;
   }
-  L.flush();
   syncFogLights();
 }
 function syncFogLights() {
-  const F = OBJ.fogLights; F.cur = 0; F.life.fill(0);
+  const F = OBJ.fogLights;
   if (SIM.fogRun && G.state !== 'title') {
+    F.cur = 0; F.life.fill(0);
     const tm = waterU.uTime.value, ns = nextStop(), still = calm();
     const lamp = (x, y, z, hex, core, halo, a) => { F.spawn(x, y, z, 0, 0, 0, 1, halo, halo, hex, 0.22 * a); F.spawn(x, y, z, 0, 0, 0, 1, core, core, hex, a); };
     for (const id of Object.keys(PIERS)) {
@@ -4850,8 +4874,10 @@ function syncFogLights() {
       for (const dz of [-P.len / 2 + 2, P.len / 2 - 2]) { const w = pierLocal(P, P.w / 2 - 2.5, dz); lamp(w[0], 10.2, w[1], next ? 0xffa526 : P.lampC, fl ? 4.2 : next ? 2.8 : 2.4, fl ? 20 : next ? 11 : 9, 1); }
     }
     if (still || (tm % 3) < 0.5) lamp(WORLD.maiden.x + 5, 25.5, WORLD.maiden.z, 0xffffff, 4, 20, 1);   // the lighthouse: one flash every 3 s
+    F.flush(); fogLightsOn = true;
+  } else if (fogLightsOn) {
+    F.cur = 0; F.life.fill(0); F.flush(); fogLightsOn = false;
   }
-  F.flush();
 }
 function syncMarkers(dt) {
   const ns = nextStop();
@@ -4880,6 +4906,7 @@ function syncMarkers(dt) {
 // ---------------------------------------------------------------- camera
 function updateCamera(dt) {
   const P = player, s = Math.sin(P.hd), c = Math.cos(P.hd);
+  const prevFov = camera.fov;
   const boatY = waveY(P.x, P.z) * 0.9;
   if (G.state === 'title' || G.state === 'intro' || (G.state === 'settings' && settingsFrom !== 'pause')) {
     // slow sweep around the ferry at its first pier, always from the water side
@@ -4967,7 +4994,7 @@ function updateCamera(dt) {
   if (el.camLbl && G.state === 'play') {
     el.camLbl.textContent = t(['camChase', 'camBridge', 'camTop', 'camDock'][isDockCam ? 3 : camMode]);
   }
-  camera.updateProjectionMatrix();
+  if (Math.abs(camera.fov - prevFov) > 1e-4) camera.updateProjectionMatrix();
 }
 function setCamMode(m) {
   CAM.userDockOverride = true; CAM.autoDock = false;
@@ -5018,7 +5045,9 @@ function syncSettingsUI() {
   el.rMaster.value = Math.round(settings.master * 100); el.rMusic.value = Math.round(settings.music * 100); el.rSfx.value = Math.round(settings.sfx * 100);
   el.oMaster.value = el.rMaster.value; el.oMusic.value = el.rMusic.value; el.oSfx.value = el.rSfx.value;
   el.bQLow.classList.toggle('sel', settings.quality === 'low'); el.bQHigh.classList.toggle('sel', settings.quality === 'high');
-  el.bSound.innerHTML = '<svg class="ic"><use href="#' + (settings.mute || !settings.sfxOn ? 'i-sfx-off' : 'i-sfx') + '"/></svg>';
+  const isMuted = settings.mute || (!settings.sfxOn && !settings.musicOn);
+  el.bSound.innerHTML = '<svg class="ic"><use href="#' + (isMuted ? 'i-sfx-off' : 'i-sfx') + '"/></svg>';
+  el.bSound.setAttribute('aria-pressed', String(isMuted));
 }
 const starSvg = () => '<svg viewBox="0 0 24 24"><use href="#i-star"/></svg>';
 let hudT = 0;
@@ -5083,7 +5112,11 @@ function updateHUD(dt) {
     }
   }
   if (hurtA > 0) { hurtA = Math.max(0, hurtA - dt * 2); el.hurt.style.opacity = hurtA.toFixed(2); }
-  if (touchOn) el.tWheelSvg.style.transform = 'rotate(' + (-player.rud * 120) + 'deg)';
+  if (touchOn && TOUCH.thrId === null) {
+    const pEl = el.tThr.querySelector('i.p'), sEl = el.tThr.querySelector('i.s');
+    if (pEl) pEl.style.top = (50 - input.thrP * 42) + '%';
+    if (sEl) sEl.style.top = (50 - input.thrS * 42) + '%';
+  }
 }
 // ---------------------------------------------------------------- minimap
 const MM = { x0: -600, x1: 600, z0: -1060, z1: 780, base: null };
@@ -5113,7 +5146,7 @@ function buildMinimapBase() {
   g.strokeStyle = 'rgba(15,46,51,.15)'; g.lineWidth = 1;
   for (let x = -600; x <= 600; x += 300) { g.beginPath(); g.moveTo(mmX(x), 0); g.lineTo(mmX(x), c.height); g.stroke(); }
   for (let z = -900; z <= 780; z += 300) { g.beginPath(); g.moveTo(0, mmZ(z)); g.lineTo(c.width, mmZ(z)); g.stroke(); }
-  g.fillStyle = 'rgba(15,46,51,.45)'; g.font = '600 11px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(15,46,51,.45)'; g.font = '700 11px "Nunito", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const sr = mulberry(21);
   for (let n = 0; n < 40; n++) { const x = lerp(MM.x0, MM.x1, sr()), z = lerp(MM.z0, MM.z1, sr()), dp = depth(x, z); if (dp > 40) g.fillText(String(Math.round(dp / 6)), mmX(x), mmZ(z)); }
   g.strokeStyle = '#0F2E33'; g.lineWidth = 2.5; const b = WORLD.bridge; g.beginPath(); g.moveTo(mmX(b.xl - 150), mmZ(b.z)); g.lineTo(mmX(b.xr + 150), mmZ(b.z)); g.stroke();
@@ -5122,7 +5155,7 @@ function buildMinimapBase() {
     g.fillStyle = '#0F2E33'; g.beginPath(); g.moveTo(cx, cy - 26); g.lineTo(cx + 5, cy); g.lineTo(cx, cy + 6); g.lineTo(cx - 5, cy); g.closePath(); g.fill();
     g.fillStyle = '#E8A13A'; g.beginPath(); g.moveTo(cx, cy + 26); g.lineTo(cx + 5, cy); g.lineTo(cx - 5, cy); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(cx - 26, cy); g.lineTo(cx, cy - 4); g.lineTo(cx, cy + 4); g.closePath(); g.fill(); g.beginPath(); g.moveTo(cx + 26, cy); g.lineTo(cx, cy - 4); g.lineTo(cx, cy + 4); g.closePath(); g.fill();
-    g.fillStyle = '#0F2E33'; g.font = '700 14px "Grenze Gotisch", Georgia, serif'; g.fillText('N', cx, cy - 36); }
+    g.fillStyle = '#0F2E33'; g.font = '700 14px "Fredoka", "Nunito", system-ui, sans-serif'; g.fillText('N', cx, cy - 36); }
   MM.base = c;
 }
 const mmX = x => (x - MM.x0) / (MM.x1 - MM.x0) * el.minimap.width, mmZ = z => (z - MM.z0) / (MM.z1 - MM.z0) * el.minimap.height;
@@ -5139,8 +5172,8 @@ function drawMinimap() {
     g.strokeStyle = '#C1442E'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(mmX(player.x), mmZ(player.z));
     for (const w of wp) g.lineTo(mmX(w[0]), mmZ(w[1])); g.lineTo(mmX(P.bx), mmZ(P.bz)); g.stroke(); g.setLineDash([]);
   }
-  // piers: ticket stamp symbols with Grenze Gotisch labels
-  g.font = '700 18px "Grenze Gotisch", Georgia, serif'; g.textBaseline = 'middle';
+  // piers: ticket stamp symbols with 3D style labels
+  g.font = '700 17px "Fredoka", "Nunito", system-ui, sans-serif'; g.textBaseline = 'middle';
   for (const id of Object.keys(PIERS)) {
     const P = PIERS[id], x = mmX(P.x), z = mmZ(P.z), isNext = ns && ns.id === id;
     if (isNext) { g.fillStyle = '#E8A13A'; g.beginPath(); g.arc(x, z, 11, 0, TAU); g.fill(); }
@@ -5169,7 +5202,7 @@ function drawFogRadar(g, W, H) {
   // the outgoing sound front of the last blast (it travels at the speed of sound)
   const r = (FOG.clock - FOG.lastBlast) * SOUND_V;
   if (r > 0 && r < ECHO_MAX) { g.strokeStyle = 'rgba(15,46,51,' + (0.5 * (1 - r / ECHO_MAX)).toFixed(2) + ')'; g.lineWidth = 2; g.beginPath(); g.arc(px, pz, r * k, 0, TAU); g.stroke(); }
-  g.textBaseline = 'middle'; g.font = '700 16px "Grenze Gotisch", Georgia, serif';
+  g.textBaseline = 'middle'; g.font = '700 15px "Fredoka", "Nunito", system-ui, sans-serif';
   for (const b of FOG.blips) {
     if (FOG.clock < b.at) continue;
     const a = clamp(1 - (FOG.clock - b.at) / b.ttl, 0, 1), x = mmX(b.x), z = mmZ(b.z);
@@ -5179,7 +5212,7 @@ function drawFogRadar(g, W, H) {
     } else if (b.kind === 'shore') { g.fillStyle = 'rgba(15,46,51,' + (0.8 * a).toFixed(2) + ')'; g.fillRect(x - 3, z - 3, 6, 6); }
     else { g.fillStyle = 'rgba(193,68,46,' + a.toFixed(2) + ')'; g.beginPath(); g.arc(x, z, 4, 0, TAU); g.fill(); }
   }
-  g.fillStyle = '#0F2E33'; g.font = '700 13px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.fillText(t('mmFog'), W / 2, H - 14);
+  g.fillStyle = '#0F2E33'; g.font = '800 13px "Nunito", system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(t('mmFog'), W / 2, H - 14);
   g.save(); g.translate(px, pz); g.rotate(-player.hd);
   g.fillStyle = '#E8A13A'; g.strokeStyle = '#0F2E33'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -14); g.lineTo(8, 10); g.lineTo(0, 5); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke();
   g.restore();
@@ -5196,7 +5229,7 @@ function readInput(dt) {
     input.thrS = clamp(input.thrS + (dA + dS) * 0.9 * dt, -1, 1);
   }
   let rd = 0; if (keys.KeyA || keys.ArrowLeft) rd += 1; if (keys.KeyD || keys.ArrowRight) rd -= 1;   // + = port
-  if (!touchOn || TOUCH.wheelId === null) { if (rd !== 0) input.rudder = clamp(input.rudder + rd * 2.2 * dt, -1, 1); else if (!touchOn) input.rudder += (0 - input.rudder) * Math.min(1, dt * 3); }
+  if (!touchOn || TOUCH.wheelId === null) { if (rd !== 0) input.rudder = clamp(input.rudder + rd * 2.2 * dt, -1, 1); else input.rudder += (0 - input.rudder) * Math.min(1, dt * 3); }
   input.horn = !!keys.Space || TOUCH.horn;
 }
 function onKey(e, down) {
@@ -5218,7 +5251,7 @@ function onKey(e, down) {
   if (!down) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && G.state === 'play') e.preventDefault();
   if (e.code === 'KeyP' || e.code === 'Escape') { if (G.state === 'play') pauseGame(); else if (G.state === 'paused') resumeGame(); else if (G.state === 'settings') closeSettings(); else if (G.state === 'news') closeNews(); }
-  else if (e.code === 'KeyM') { settings.musicOn = !settings.musicOn; AUD.applyGains(); saveSettings(); toast(t('music') + (settings.musicOn ? ' ✓' : ' ✕'), 'info', 1200); }
+  else if (e.code === 'KeyM') { settings.musicOn = !settings.musicOn; AUD.applyGains(); saveSettings(); syncSettingsUI(); toast(t('music') + (settings.musicOn ? ' ✓' : ' ✕'), 'info', 1200); }
   else if (e.code === 'KeyX') { settings.sfxOn = !settings.sfxOn; AUD.applyGains(); saveSettings(); syncSettingsUI(); toast(t('effects') + (settings.sfxOn ? ' ✓' : ' ✕'), 'info', 1200); }
   else if (e.code === 'KeyL') toggleLang();
   else if (e.code === 'KeyC' && (G.state === 'play')) setCamMode(camMode + 1);
@@ -5250,12 +5283,14 @@ function setupTouch() {
     thr.querySelector('i.p').style.top = (50 - input.thrP * 42) + '%'; thr.querySelector('i.s').style.top = (50 - input.thrS * 42) + '%';
   };
   thr.addEventListener('pointerdown', e => {
-    const r = thr.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width;   // left third: port, right third: starboard, middle: both
-    TOUCH.thrSide = fx < 0.36 ? 'p' : fx > 0.64 ? 's' : 'b';
+    const r = thr.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width;   // outer edges: single engine, wide center (56%): both engines
+    TOUCH.thrSide = fx < 0.22 ? 'p' : fx > 0.78 ? 's' : 'b';
+    thr.querySelector('i.p').classList.toggle('act', TOUCH.thrSide !== 's');
+    thr.querySelector('i.s').classList.toggle('act', TOUCH.thrSide !== 'p');
     TOUCH.thrId = e.pointerId; thr.setPointerCapture(e.pointerId); thrFrom(e.clientY); e.preventDefault(); AUD.init();
   });
   thr.addEventListener('pointermove', e => { if (TOUCH.thrId === e.pointerId) thrFrom(e.clientY); });
-  const thrUp = e => { if (TOUCH.thrId === e.pointerId) TOUCH.thrId = null; };
+  const thrUp = e => { if (TOUCH.thrId === e.pointerId) { TOUCH.thrId = null; thr.querySelector('i.p').classList.remove('act'); thr.querySelector('i.s').classList.remove('act'); } };
   thr.addEventListener('pointerup', thrUp); thr.addEventListener('pointercancel', thrUp);
   const wh = el.tWheel;
   const angAt = (x, y) => { const r = wh.getBoundingClientRect(); return Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)); };
@@ -5339,7 +5374,7 @@ function beginShift() {
   AUD.init(); AUD.resume();
 }
 function pauseGame() { if (G.state !== 'play') return; G.state = 'paused'; show('sPause'); el.bResume.focus(); AUD.hornStop(); }
-function resumeGame() { if (G.state !== 'paused') return; G.state = 'play'; show(null); lastT = performance.now(); }
+function resumeGame() { if (G.state !== 'paused') return; G.state = 'play'; show(null); lastT = performance.now(); AUD.resume(); }
 function retryCurrent() { G.retries++; beginShift(); }
 function goMenu() { G.state = 'title'; SIM.shift = null; SIM.stops = []; show('sTitle'); showcase(); updateBestLine(); renderMissionsUI(); el.bPlay.focus(); }
 function finishShiftUI(res) {
@@ -5358,7 +5393,6 @@ function finishShiftUI(res) {
       if (isNight) recordMissionProgress('night_nohull', 1);
     }
     if (res.punct >= 85) recordMissionProgress('punctual_shift', 1);
-    if (res.comfort >= 90) recordMissionProgress('high_comfort', 1);
     addCaptainXP(res.stars * 15, false);
   }
   if (G.mode === 'campaign') {
@@ -5448,7 +5482,7 @@ function afterBreak(f) {
 function showcase() {
   const sh = Object.assign({}, SHIFTS[2], { hour: 18.55, storm: 0, fog: 0 });   // golden hour over the Golden Horn
   R = mulberry(5); startShiftSim(sh); SIM.docked = null; SIM.ropes = false; SIM.stopIdx = 1;
-  lastSkyHour = -99; updateSky(true);
+  lastSkyHour = -99; updateSky(true); menuPainted = false;
 }
 // buttons
 const click = (b, fn) => { b.addEventListener('click', e => { AUD.init(); AUD.resume(); AUD.click(); fn(e); }); };
@@ -5457,7 +5491,15 @@ click(el.bSettingsT, () => openSettings('title')); click(el.bLangT, toggleLang);
 click(el.bStart, beginShift); click(el.bIntroBack, goMenu); click(el.bFog, () => { G.fogPick = !G.fogPick; renderIntro(); });
 click(el.bPanel, () => setCompact(!document.body.classList.contains('compact')));
 click(el.bPause, () => { if (G.state === 'play') pauseGame(); }); click(el.bCamH, () => { if (G.state === 'play') setCamMode(camMode + 1); });
-click(el.bSound, () => { settings.mute = !settings.mute; AUD.applyGains(); saveSettings(); syncSettingsUI(); });
+click(el.bSound, () => {
+  if (settings.mute || (!settings.sfxOn && !settings.musicOn)) {
+    settings.mute = false;
+    if (!settings.sfxOn && !settings.musicOn) { settings.sfxOn = true; settings.musicOn = true; }
+  } else {
+    settings.mute = true;
+  }
+  AUD.applyGains(); saveSettings(); syncSettingsUI();
+});
 click(el.bResume, resumeGame); click(el.bRestart, () => { G.retries++; beginShift(); }); click(el.bSettingsP, () => openSettings('pause')); click(el.bMenuP, goMenu);
 click(el.bSetBack, closeSettings); click(el.bTR, () => { LANG = 'tr'; settings.lang = 'tr'; saveSettings(); applyLang(); }); click(el.bEN, () => { LANG = 'en'; settings.lang = 'en'; saveSettings(); applyLang(); });
 click(el.bQLow, () => { settings.quality = 'low'; saveSettings(); applyQuality(); syncSettingsUI(); }); click(el.bQHigh, () => { settings.quality = 'high'; saveSettings(); applyQuality(); syncSettingsUI(); });
@@ -5710,18 +5752,31 @@ function frame(now) {
   fpsS += (1 / Math.max(dt, 1e-3) - fpsS) * 0.05;
   if (G.state === 'play') { if (FLAG.auto) botTick(dt); else readInput(dt); }
   else if (FLAG.auto) botTick(dt);
+  const active = G.state === 'play';
+  const menuOpaque = (G.state === 'title' || G.state === 'intro') && !FLAG.debug;
+  if (menuOpaque && menuPainted) {
+    AUD.update(0, 0, 0, SIM.swell, SIM.wind.a * (SIM.storm ? 1 : 0.4), SIM.rain, false);
+    return;
+  }
   if (G.state === 'play' || G.state === 'title') {
     acc += dt; let n = 0;
     while (acc >= FIXED && n < 4) { if (G.state === 'play') stepSim(FIXED); else stepTitle(FIXED); acc -= FIXED; n++; }
     if (acc > FIXED * 4) acc = 0;
   }
-  const active = G.state === 'play';
   if (active && input.horn && !player.horn) { player.horn = true; AUD.hornStart(); } else if ((!input.horn || !active) && player.horn) { player.horn = false; AUD.hornStop(); }
   AUD.update(Math.abs(player.thrP || 0), Math.abs(player.thrS || 0), player.speed, SIM.swell, SIM.wind.a * (SIM.storm ? 1 : 0.4), SIM.rain, active);
   if (active) { ambT -= dt; if (ambT <= 0) { ambT = 12 + Math.random() * 20; if (Math.random() < 0.4) AUD.hornFar(0.04); } }
   syncRender(G.state === 'paused' ? 0 : dt);
-  if (active || G.state === 'paused') { updateHUD(dt); if ((frameN++ & 1) === 0) drawMinimap(); }
+  if (active || G.state === 'paused') {
+    if (touchOn && Math.abs(player.rud - lastWheelRud) > 0.002) {
+      lastWheelRud = player.rud;
+      el.tWheelSvg.style.transform = 'rotate(' + (-player.rud * 120).toFixed(1) + 'deg)';
+    }
+    updateHUD(dt);
+    if ((frameN++ & 1) === 0) drawMinimap();
+  }
   if (FX) FX.render(); else renderer.render(scene, camera);
+  menuPainted = menuOpaque;
   if (FLAG.debug) debugOverlay();
 }
 function stepTitle(dt) { SIM.t += dt; stepTraffic(dt); stepWalkers(dt); for (const id of Object.keys(PIERS)) PIERS[id].wait = Math.min(40, PIERS[id].wait + 0.2 * dt); }
