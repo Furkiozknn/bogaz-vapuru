@@ -27,7 +27,7 @@
 
 <!-- gameplay gif -->
 
-**Latest: v2.1 (November 2026)** adds a local *captain's log* of your best 5 starred shifts, a confetti finish on 3 stars, a version tag with a *What's new* window and a *More games* link on the main menu. See [CHANGELOG.md](CHANGELOG.md).
+**Latest: v2.2 (December 2026)** fixes audio/pause tab-resume and mute-button sync, prevents `?auto` runs from overwriting player saves, fixes wake-ribbon fade/reset and keyboard rudder centering on touch devices, adds full TR/EN localization and accessibility text scaling, smooths touch controls (60 fps wheel, wider shared-throttle center zone), removes unused CDN/font requests, and skips hidden 3D rendering behind opaque menus. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
@@ -38,11 +38,13 @@
 <details>
 <summary><b>Feature details</b></summary>
 
-- **Six piers across the strait:** Moor at Eminönü, Karaköy, Üsküdar, Beşiktaş, Kadıköy and Kanlıca on tight scheduled departure times where arriving more than 15 s late costs points and passengers give up after 40 s.
-- **Precision maritime docking:** Slide alongside the berth under 1 m/s, parallel within 20 degrees and close for 0.5 s to secure the ropes; hard bumps over 0.7 m/s damage the hull, while 100% hull damage cancels the shift.
-- **Dynamic Bosphorus campaign:** Master 8 varied shifts—including fog, night, current 1.0, a thunderous storm, and a convoy of 5 tankers—plus an endless mode with procedural route generation.
+- **Six piers across the strait:** Moor at Eminönü, Karaköy, Üsküdar, Beşiktaş, Kadıköy and Kanlıca on tight scheduled departure times where arriving more than 20 s late costs points and passengers give up after 90 s.
+- **Precision maritime docking:** Slide alongside the berth under 0.9 m/s, parallel within 20 degrees and close for 0.5 s to secure the ropes; hard bumps over 0.7 m/s damage the hull, while 100% hull damage cancels the shift.
+- **Twin-engine control & COLREG alerts:** Drive both engines together (`W`/`S`) or independently (`T`/`G` port, `Y`/`H` starboard), with automatic docking camera and COLREG right-of-way warnings against tankers and crossing ferries.
+- **Dynamic Bosphorus campaign, Daily Challenge & Missions:** Master 8 varied shifts—including fog, night, current 1.0, a thunderous storm, and a convoy of 5 tankers—plus an endless mode, UTC-day seeded Daily Challenge with streak freezes, and Captain Ranks with daily/weekly missions.
+- **First-trip guide & instant feedback (v2.3):** A 4-step guide card for new captains, on-screen cause alerts when passenger comfort drops (impact, sudden reverse, hard rudder), a masterful-docking streak, record deltas on the result card and `R` for a quick retry. Display-only: scoring and difficulty are unchanged; respects reduce-motion and the sound settings.
 - **Three-star scoring & passenger comfort:** Earn up to 3 stars per shift (1 at 40%, 2 at 65%, 3 at 85% of target) balancing delivered passengers (&times;10), punctuality (up to 100 per stop), and passenger comfort (&times;3).
-- **Ultra-lean procedural world:** A single `index.html` running Three.js r170 rendering 1100 buildings, 1500 trees, and dynamic water at 25–32 draw calls and 60 fps on Intel UHD 620, verified by an automated bot with 0 JS errors.
+- **Ultra-lean procedural world:** A single `index.html` running Three.js r170 (with 4 lightweight `.webp` character/backdrop images in `assets/3d/` and 100% synthesised Web Audio) rendering 1100 buildings, 1500 trees, and dynamic water, verified by an automated bot with 0 JS errors.
 
 </details>
 
@@ -60,7 +62,7 @@
 
 1. **Cast off on schedule:** Wait for passenger boarding to finish and departure time to arrive, then push the throttle lever forward (`W` or `Up`).
 2. **Navigate the channel:** Steer with the wheel (`A` / `D`), compensate for the Marmara current and wind drift, and sound the horn (`Space`) to warn fishing boats and cross-traffic.
-3. **Come alongside and dock:** Approach the teal berth box under 1 m/s, parallel within 20 degrees, and hold position for half a second until the ropes are thrown and the bell rings.
+3. **Come alongside and dock:** Approach the teal berth box under 0.9 m/s, parallel within 20 degrees, and hold position for half a second until the ropes are thrown and the bell rings.
 
 </details>
 
@@ -68,7 +70,7 @@
 <summary><b>Rules and shift roster</b></summary>
 
 - **Hard bumps** (over about 0.7 m/s into a pier, the shore or another boat) damage the hull and upset the passengers. At 100% hull damage the shift is cancelled. Collisions with tankers hurt a lot.
-- **Punctuality:** Arriving more than 15 s late costs points, and after 40 s the waiting passengers start to give up. Arriving early means waiting at the pier until the scheduled departure.
+- **Punctuality:** Arriving more than 20 s late costs points, and after 90 s the waiting passengers start to give up. Arriving early means waiting at the pier until the scheduled departure.
 - **Comfort** starts at 100% and drops with hard docking, collisions, hard rudder at speed, slamming the telegraph from ahead to astern, and speeding through a storm.
 - **Score:** Passengers delivered &times; 10 + punctuality (up to 100 per stop) + comfort &times; 3 &minus; 5 per lost passenger. Stars: 1 at 40% of the shift target, 2 at 65%, 3 at 85%.
 - **Navigation tip:** Aim a little up-current when approaching a berth. Tankers blow the horn and slow down a little when something is ahead, so stay out of their way.
@@ -104,16 +106,18 @@ A foggy-day mode where you navigate by sound and light instead of the radar.
 
 | Action | Mouse / touch | Keyboard |
 |---|---|---|
-| Throttle ahead / astern (sticky telegraph) | Right lever (up = ahead, down = astern) | `W` / `S` or `Up` / `Down` |
+| Throttle ahead / astern (both engines, sticky) | Right lever center (up = ahead, down = astern) | `W` / `S` or `Up` / `Down` |
+| Port / starboard engine independently | Left or right edge of the throttle lever | `T` / `G` (port), `Y` / `H` (starboard) |
 | Rudder (returns to midships) | Wheel on the left | `A` / `D` or `Left` / `Right` |
-| Horn (fog horn with echoes on a fog run) | Horn button | `Space` |
-| Camera (chase / bridge / top) | Camera button | `C` |
+| Horn (fog horn with echoes on a fog run) | Horn button (tap or hold) | `Space` |
+| Camera (chase / bridge / top / docking) | Camera button | `C` |
+| Compact / full HUD panel | Top-bar panel button | `V` |
 | Orbit the chase camera | Drag on the scene, wheel to zoom | Drag / scroll wheel |
 | Pause | Pause button | `P` / `Esc` |
 | Audio & settings | HUD buttons | `M` music, `X` effects, `L` language |
 | Fullscreen | Settings button | `F` |
 
-- **Touch:** Wheel on the left, throttle lever on the right, and dedicated HUD buttons for horn, camera, pause, and settings.
+- **Touch:** Wheel on the left (60 fps rotation), twin-engine throttle lever on the right (wide center zone drives both engines, outer edges drive port or starboard), and dedicated HUD buttons for horn, camera, compact panel, pause, sound, and language.
 - **Persistence:** Settings are saved in `localStorage` under `arena.vapur.settings`; best stars and scores and the campaign you can continue under `arena.vapur.save`; the captain's log (best 5 starred shifts) under `arena.vapur.log`. Nothing leaves your browser.
 - **Language & performance:** Language follows the browser (Turkish or English); phones start automatically on the Low tier.
 
@@ -126,7 +130,7 @@ A foggy-day mode where you navigate by sound and light instead of the radar.
 | `?debug` | FPS, draw calls, triangles, state, bot results and JS errors on screen; `window.vapurSim(seconds)` fast-forwards |
 | `?sim=N` | Fast-forward N seconds of the first shift before the first frame (add `&auto` to let the bot sail) |
 | `?low` | Shadows off, pixel ratio 1, half the particles |
-| `?noassets` | Kept for the arena test suite: no asset files are fetched in any case (every sound is synthesised) |
+| `?noassets` | Kept for the arena test suite: no audio files are fetched (every sound is synthesised; only 4 small `.webp` UI visuals live in `assets/3d/`) |
 | `?lang=en` / `?lang=tr` | Language |
 | `?shift=N` | Start the campaign at shift N |
 | `?mode=endless` | With `?auto` or `?sim`, start in endless mode |
@@ -193,7 +197,7 @@ Built by **Claude Fable 5.1** with Claude Code from one prompt: [prompts/bogaz-v
 <details>
 <summary><b>Technical notes</b></summary>
 
-- **Procedural generation:** The entire world is procedural with zero asset files shipped. The strait is a signed depth function from which shoreline, terrain, piers, fairway graph, and minimap are computed.
+- **Procedural generation:** The 3D world and all audio are procedural (with 4 `.webp` menu/character illustrations in `assets/3d/`). The strait is a signed depth function from which shoreline, terrain, piers, fairway graph, and minimap are computed.
 - **Instanced & merged geometry:** The city (~1100 buildings), yalı mansions, 1500 trees, people, and gulls are instanced; mosques, Galata and Maiden's towers, piers, and suspension bridge use merged flat-shaded geometry.
 - **Water shader:** Patched MeshLambertMaterial with procedural sine waves and current streaks.
 - **Web Audio API:** Engine rumble, two-tone horn, pier bell, gulls, sea, wind, rain, thunder, and calm saz-and-strings loop are synthesised in real time with Web Audio.
