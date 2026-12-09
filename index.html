@@ -355,6 +355,10 @@ html[lang="en"] #nextCard::before { content: "VOUCHER"; }
 }
 #dock .g b.ok { color: var(--c-green); font-weight: 800; }
 #dock .g b.no { color: var(--c-red); }
+/* v2.4: shape cues so the guide never relies on colour alone */
+#dock .g b.ok::after { content: ' \2713'; font-size: 14px; }
+#dock .g b.no::after { content: ' \2715'; font-size: 14px; }
+#dock .hint.ok::before { content: '\2713  '; }
 #dock .hint {
   font-size: 13px; color: var(--c-gold-d); margin-top: 4px; min-height: 16px;
   font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
@@ -2010,6 +2014,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test 
       <div class="col">
         <button class="btn primary" id="bResume"><svg class="ic fill"><use href="#i-play"/></svg><span data-i="resume"></span></button>
         <button class="btn" id="bRestart"><svg class="ic"><use href="#i-restart"/></svg><span data-i="restart"></span></button>
+        <button class="btn" id="bCoachP"><svg class="ic"><use href="#i-play"/></svg><span data-i="coachAgain"></span></button>
         <button class="btn" id="bSettingsP"><svg class="ic"><use href="#i-gear"/></svg><span data-i="settings"></span></button>
         <button class="btn" id="bMenuP"><svg class="ic"><use href="#i-home"/></svg><span data-i="menu"></span></button>
       </div>
@@ -2166,6 +2171,7 @@ const STR = {
     news3: '<b>Tam TR/EN ve erişilebilirlik:</b> bilet şeritleri, makine kolları ve dokunmatik etiketler İngilizceye çevrildi; erişilebilirlik yazı boyutu artık oyun kartlarına uygulanıyor.',
     news4: '<b>Performans ve görsel temizlik:</b> menü ekranlarında gizli 3D çizim ve boş efekt yüklemeleri durduruldu, dümen suyu şeridinin erken sönme ve sefer arası kalıntı hatası giderildi.',
     news5: '<b>Kayıt güvenliği:</b> ?auto koşuları oyuncu kaydına yazmıyor; Kaptan defteri güvenli DOM üretimine geçti; tüm eski kayıtlar ve vardiyalar aynen korunuyor.',
+    news7: '<b>Cilalı yanaşma:</b> yanaşma kılavuzunda renge ek ✓/✕ işaretleri, duraklatma menüsünde <b>Rehberi göster</b> düğmesi ve sefer sonunda tarife payı satırı. Puanlama değişmedi.',
     news6: '<b>Daha oynanır sefer:</b> ilk seferde adım adım rehber kartı, konfor düşünce anında neden-uyarısı, ardışık usta yanaşma serisi, sonuç kartında rekor farkı ve <b>R</b> ile hızlı tekrar. Puanlama ve zorluk değişmedi.',
     coachHead: 'İlk sefer rehberi', coachStep: '{0}/4', coachSkip: 'Gizlemek için dokun',
     coach1: 'Yolcular binince kalkış saatini bekle, sonra <b>W</b> ile gaz ver', coach1Touch: 'Yolcular binince <b>gaz kolunu yukarı it</b>',
@@ -2173,7 +2179,7 @@ const STR = {
     coach3: 'Karşıdan gelen tekneye <b>Boşluk</b> ile düdük çal', coach3Touch: '<b>Korna düğmesine</b> dokunup düdük çal',
     coach4: 'İskeleye yavaş yanaş: hız <b>0.9 m/s</b> altı, tekneyi iskeleye paralel tut', coachDone: 'Rehber tamam. İyi seferler, kaptan!',
     cfImpact: 'Darbe! Konfor −{0}', cfReverse: 'Ani tornistan! Konfor −{0}', cfRudder: 'Sert dümen: konfor düşüyor', streakNow: 'Usta yanaşma serisi ×{0}!',
-    deltaUp: 'Rekoru {0} puan geçtin', deltaDown: 'Rekor {1} puan; {0} puan geride', endDocks: 'Yanaşma {0} · usta {1} · en uzun seri {2}', streakRecord: 'Yeni en uzun seri!', retryKey: 'R: tekrar dene',
+    deltaUp: 'Rekoru {0} puan geçtin', deltaDown: 'Rekor {1} puan; {0} puan geride', endDocks: 'Yanaşma {0} · usta {1} · en uzun seri {2}', streakRecord: 'Yeni en uzun seri!', retryKey: 'R: tekrar dene', endSlack: 'Tarife payı: toplam {0} sn erken varış', endSlackLate: 'Tarife: {0} sn erken, {1} sn geç', coachAgain: 'Rehberi göster', coachAgainToast: 'Rehber açıldı',
     newRecord: 'Yeni rekor!', camChase: 'Takip kamerası', camBridge: 'Köprüüstü', camTop: 'Kuş bakışı', camDock: 'Yanaşma kamerası', badgeGiveWay: 'YOL VER', toastGiveWay: 'Yol ver! Tehlike bölgesinde hızını 2 kn altına düşür', c_tanker: 'TANKER', c_ferry: 'VAPUR',
     hintSlow: 'Yavaşla', hintAlign: 'Paralel yanaş', hintCloser: 'Daha yakına', hintOk: 'Yanaşıyor…', hintStop: 'Dur ve bekle', hintFast: 'Çok hızlı!',
     dockDone: 'Yanaşma tamam', pierNames: { eminonu: 'Eminönü', karakoy: 'Karaköy', uskudar: 'Üsküdar', besiktas: 'Beşiktaş', kadikoy: 'Kadıköy', kanlica: 'Kanlıca' },
@@ -2245,6 +2251,7 @@ const STR = {
     news3: '<b>Complete TR/EN & accessibility:</b> ticket strips, engine telegraph labels, and touch labels are localized; accessibility text scaling now applies to game cards.',
     news4: '<b>Performance & wake polish:</b> hidden 3D rendering on menu screens and idle particle uploads are skipped, and the wake ribbon fade and reset bugs are fixed.',
     news5: '<b>Save safety:</b> ?auto runs no longer overwrite player saves; the Captain\'s log uses safe DOM rendering; all existing saves and shifts stay untouched.',
+    news7: '<b>Polished docking:</b> ✓/✕ marks next to colours in the docking guide, a <b>Show guide</b> button in the pause menu and a timetable-slack line after each shift. Scoring is unchanged.',
     news6: '<b>More playable shifts:</b> a step-by-step guide card on your first trip, instant cause alerts when comfort drops, a masterful-docking streak, record deltas on the result card and <b>R</b> for a quick retry. Scoring and difficulty are unchanged.',
     coachHead: 'First-trip guide', coachStep: '{0}/4', coachSkip: 'Tap to hide',
     coach1: 'Once passengers are aboard, wait for departure time, then give throttle with <b>W</b>', coach1Touch: 'Once passengers are aboard, <b>push the throttle lever up</b>',
@@ -2252,7 +2259,7 @@ const STR = {
     coach3: 'Sound the horn with <b>Space</b> at approaching boats', coach3Touch: 'Tap the <b>horn button</b> to sound the horn',
     coach4: 'Approach the pier slowly: speed under <b>0.9 m/s</b>, keep the ferry parallel to the pier', coachDone: 'Guide complete. Fair winds, captain!',
     cfImpact: 'Impact! Comfort −{0}', cfReverse: 'Sudden reverse! Comfort −{0}', cfRudder: 'Hard rudder: comfort is dropping', streakNow: 'Masterful docking streak ×{0}!',
-    deltaUp: 'You beat the record by {0} points', deltaDown: 'Record is {1}; you are {0} points short', endDocks: 'Dockings {0} · masterful {1} · longest streak {2}', streakRecord: 'New longest streak!', retryKey: 'R: retry',
+    deltaUp: 'You beat the record by {0} points', deltaDown: 'Record is {1}; you are {0} points short', endDocks: 'Dockings {0} · masterful {1} · longest streak {2}', streakRecord: 'New longest streak!', retryKey: 'R: retry', endSlack: 'Timetable slack: {0} s early in total', endSlackLate: 'Timetable: {0} s early, {1} s late', coachAgain: 'Show guide', coachAgainToast: 'Guide on',
     newRecord: 'New record!', camChase: 'Chase camera', camBridge: 'Bridge', camTop: 'Top view', camDock: 'Docking camera', badgeGiveWay: 'GIVE WAY', toastGiveWay: 'Give way! Keep speed under 2 kn in the danger zone', c_tanker: 'TANKER', c_ferry: 'FERRY',
     hintSlow: 'Slow down', hintAlign: 'Come parallel', hintCloser: 'Closer', hintOk: 'Coming alongside…', hintStop: 'Stop and hold', hintFast: 'Too fast!',
     dockDone: 'Docked', pierNames: { eminonu: 'Eminönü', karakoy: 'Karaköy', uskudar: 'Üsküdar', besiktas: 'Beşiktaş', kadikoy: 'Kadıköy', kanlica: 'Kanlıca' },
@@ -2345,7 +2352,7 @@ let runSave = SAVED.run || null;
 const writeSave = () => lsSet(KEY_SAVE, { best, run: runSave });
 
 // ---------------------------------------------------------------- v2.2: version tag, "what's new", captain's log (best 5 starred shifts, local only)
-const VERSION = '2.3', KEY_LOG = 'arena.vapur.log', KEY_SEEN = 'arena.vapur.seenver';
+const VERSION = '2.4', KEY_LOG = 'arena.vapur.log', KEY_SEEN = 'arena.vapur.seenver';
 const readLog = () => { const l = lsGet(KEY_LOG); return Array.isArray(l) ? l.filter(r => r && typeof r.sc === 'number') : []; };
 function addLog(res) {
   if (FLAG.auto || Q.has('capture') || !(res.stars > 0)) return;
@@ -2424,8 +2431,9 @@ function comfortWatch(dt) {
   el.comfBar.classList.add('hit'); clearTimeout(cwBarT); cwBarT = setTimeout(() => el.comfBar.classList.remove('hit'), 450);
 }
 // 3) masterful-docking streak + per-shift counters; lifetime stats are merged once at the end of a shift
-const RUN = { docks: 0, pro: 0, streak: 0, best: 0 };
-function runReset() { RUN.docks = RUN.pro = RUN.streak = RUN.best = 0; }
+const RUN = { docks: 0, pro: 0, streak: 0, best: 0, early: 0, late: 0 };
+function runReset() { RUN.docks = RUN.pro = RUN.streak = RUN.best = RUN.early = RUN.late = 0; }
+function noteSlack(d) { if (Number.isFinite(d)) { if (d > 0) RUN.early += d; else RUN.late += -d; } }   // v2.4: seconds ahead of / behind the timetable (display only)
 function noteDock(dq) {
   RUN.docks++;
   if (dq > 0.8) { RUN.pro++; RUN.streak++; if (RUN.streak > RUN.best) RUN.best = RUN.streak; if (RUN.streak >= 2) comfortChip(t('streakNow', RUN.streak), false, '34%'); }
@@ -2439,19 +2447,20 @@ function commitRunStats() {
   const s = readStats(), had = s.streak;
   s.shifts++; s.docks += RUN.docks; s.pro += RUN.pro; if (RUN.best > s.streak) s.streak = RUN.best;
   lsSet(KEY_STATS, s);
-  return { docks: RUN.docks, pro: RUN.pro, streak: RUN.best, rec: RUN.best >= 2 && RUN.best > had };
+  return { docks: RUN.docks, pro: RUN.pro, streak: RUN.best, rec: RUN.best >= 2 && RUN.best > had, early: Math.round(RUN.early), late: Math.round(RUN.late) };
 }
 function renderEndExtra(res) {
   const x = G.endExtra, lines = [];
   if (x) {
     if (x.prev > 0 && res.stars > 0) { if (res.score > x.prev) lines.push(t('deltaUp', res.score - x.prev)); else if (res.score < x.prev) lines.push(t('deltaDown', x.prev - res.score, x.prev)); }
     if (x.docks > 0) lines.push(t('endDocks', x.docks, x.pro, x.streak) + (x.rec ? ' · ' + t('streakRecord') : ''));
+    if (x.docks > 0) lines.push(t(x.late > 0 ? 'endSlackLate' : 'endSlack', x.early, x.late));
     if (!touchOn) lines.push(t('retryKey'));
   }
   el.enExtra.textContent = lines.join('\n');
 }
 function renderNews() {
-  el.newsList.innerHTML = [6, 1, 2, 3, 4, 5].map(i => '<li>' + t('news' + i) + '</li>').join('');
+  el.newsList.innerHTML = [7, 6, 1, 2, 3, 4, 5].map(i => '<li>' + t('news' + i) + '</li>').join('');
   el.newsVer.textContent = t('newsVer', VERSION); el.newsDate.textContent = t('newsDate');
   el.verTag.textContent = t('verTag', VERSION);
   renderLog();
@@ -3542,6 +3551,7 @@ function dockAt(P, idx, initial = false) {
     recordMissionProgress('docks', 1);
     noteDock(dq);   // v2.3: display-only streak + stats counters (no RNG, no score)
     if (SIM.fogRun) { const fb = fogDockBonus(dq); SIM.dockBonus += fb; SIM.fogBonus += fb; FOG.docks++; toast(t('toastFogDock', fb), 'good'); }
+    noteSlack(s.arr - SIM.t);   // v2.4: display-only timetable slack
     s.late = Math.max(0, SIM.t - s.arr); s.punct = s.late <= 20 ? SCORE_K.punct : Math.max(0, SCORE_K.punct - (s.late - 20) * 1.0); s.done = true;
     SIM.punct.push(s.punct);
     AUD.bell(); AUD.rope();
@@ -5129,7 +5139,7 @@ function setCamMode(m) {
 const el = {};
 for (const id of ['hud', 'topbar', 'stShift', 'stClock', 'stPlan', 'stPax', 'comfBar', 'hullBar', 'stStars', 'bPanel', 'bCamH', 'bPause', 'bSound', 'bLang', 'toasts', 'colregBadge', 'colregArrow', 'colregTxt', 'colregSub', 'nextCard', 'ncName', 'ncL2', 'ncL3', 'camLbl', 'minimap', 'lvThr', 'lvThrS', 'lvRud', 'speedo', 'spArc', 'spVal', 'spUnit', 'dock', 'dkDist', 'dkSpd', 'dkAng', 'dkHint', 'floaters', 'touch', 'tWheel', 'tWheelSvg', 'tThr', 'tHorn', 'tCam',
   'sTitle', 'sIntro', 'sPause', 'sSettings', 'sEnd', 'bPlay', 'playTxt', 'bCont', 'bEndless', 'bSettingsT', 'bLangT', 'langTxt', 'bestLine', 'cmap', 'inTitle', 'inDesc', 'inCond', 'inTT', 'inTarget', 'bStart', 'bFog', 'fogTxt', 'bIntroBack',
-  'bResume', 'bRestart', 'bSettingsP', 'bMenuP', 'rMaster', 'rMusic', 'rSfx', 'oMaster', 'oMusic', 'oSfx', 'bTR', 'bEN', 'bQLow', 'bQHigh', 'bFull', 'bSetBack', 'enTitle', 'enSub', 'enStars', 'enStats', 'enRec', 'bNext', 'nextTxt', 'bRetry', 'bMenuE', 'dbg', 'hurt', 'bDaily', 'dailyLine', 'bA11y', 'bShare', 'aOther', 'enDaily', 'rankName', 'rankXpTxt', 'rankBar', 'missionsDateTag', 'missionsList', 'sNews', 'bNews', 'newsDot', 'newsList', 'logList', 'logEmpty', 'bNewsBack', 'bTabNews', 'bTabLog', 'newsPane', 'logPane', 'verTag', 'newsVer', 'newsDate']) el[id] = document.getElementById(id);
+  'bResume', 'bCoachP', 'bRestart', 'bSettingsP', 'bMenuP', 'rMaster', 'rMusic', 'rSfx', 'oMaster', 'oMusic', 'oSfx', 'bTR', 'bEN', 'bQLow', 'bQHigh', 'bFull', 'bSetBack', 'enTitle', 'enSub', 'enStars', 'enStats', 'enRec', 'bNext', 'nextTxt', 'bRetry', 'bMenuE', 'dbg', 'hurt', 'bDaily', 'dailyLine', 'bA11y', 'bShare', 'aOther', 'enDaily', 'rankName', 'rankXpTxt', 'rankBar', 'missionsDateTag', 'missionsList', 'sNews', 'bNews', 'newsDot', 'newsList', 'logList', 'logEmpty', 'bNewsBack', 'bTabNews', 'bTabLog', 'newsPane', 'logPane', 'verTag', 'newsVer', 'newsDate']) el[id] = document.getElementById(id);
 for (const id of ['coach', 'coachStep', 'coachTxt', 'coachSkip', 'enExtra']) el[id] = document.getElementById(id);   // v2.3
 el.coach.addEventListener('click', () => { if (COACH.on) coachFinish(); });   // tap the guide card to hide it for good
 function toast(msg, kind = 'info', ms = 2600) {
@@ -5629,7 +5639,8 @@ click(el.bSound, () => {
   }
   AUD.applyGains(); saveSettings(); syncSettingsUI();
 });
-click(el.bResume, resumeGame); click(el.bRestart, () => { G.retries++; beginShift(); }); click(el.bSettingsP, () => openSettings('pause')); click(el.bMenuP, goMenu);
+click(el.bResume, resumeGame); click(el.bCoachP, () => { COACH.on = !FLAG.auto; COACH.step = 0; COACH.steer = false; COACH.horn = false; COACH.key = ''; resumeGame(); toast(t('coachAgainToast'), 'info'); });   // v2.4: manual re-open of the guide
+ click(el.bRestart, () => { G.retries++; beginShift(); }); click(el.bSettingsP, () => openSettings('pause')); click(el.bMenuP, goMenu);
 click(el.bSetBack, closeSettings); click(el.bTR, () => { LANG = 'tr'; settings.lang = 'tr'; saveSettings(); applyLang(); }); click(el.bEN, () => { LANG = 'en'; settings.lang = 'en'; saveSettings(); applyLang(); });
 click(el.bQLow, () => { settings.quality = 'low'; saveSettings(); applyQuality(); syncSettingsUI(); }); click(el.bQHigh, () => { settings.quality = 'high'; saveSettings(); applyQuality(); syncSettingsUI(); });
 click(el.bFull, toggleFull);

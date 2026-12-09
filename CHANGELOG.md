@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## 2.4 · Aralık 2026
+
+Puanlama, zorluk, fizik ve bot dokunulmadı; yeni kayıt anahtarı yok.
+
+### Yeni
+- **Renk körü dostu yanaşma kılavuzu:** uygun hız/mesafe/açı değerlerinin yanında ✓, çok hızlı için ✕ işareti; "Yanaşıyor" ipucunda ✓. Yalnız renge güvenilmez.
+- **Rehberi tekrar göster:** duraklatma menüsünde düğme; ilk sefer rehberini kayıtlı oyuncu da elle açabilir (kayıt anahtarı değişmez).
+- **Tarife payı satırı:** sefer sonu kartında erken/geç varış toplamı (saniye). Yalnız bilgi; dakiklik puanı aynı.
+- Sürüm 2.4; Yenilikler'e madde eklendi (TR/EN).
+
 ## 2.3 · Aralık 2026
 
 Puanlama, zorluk, vardiya tabloları, fizik ve bot davranışına dokunulmadı; yeni özellikler yalnızca görsel/sesli geri bildirim ve küçük istatistiktir. Eski kayıtlar olduğu gibi açılır.
